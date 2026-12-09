@@ -1,7 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Code2,
+  Cpu,
+  Globe,
+  MapPin,
+} from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { AmbientBackground } from "./AmbientBackground";
 
@@ -17,37 +25,57 @@ export function Hero() {
         transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
       };
 
-  const currentFocusItems = [
-    { index: "01", label: "Web Development" },
-    { index: "02", label: "AI Applications" },
-    { index: "03", label: "Emerging Technologies" },
+  const focusPillars = [
+    {
+      index: "01",
+      label: "Web Development",
+      detail: "Responsive interfaces & full-stack apps",
+      icon: Globe,
+    },
+    {
+      index: "02",
+      label: "AI Applications",
+      detail: "LLM workflows & structured extraction",
+      icon: Cpu,
+    },
+  ];
+
+  const coreStack = [
+    "Python",
+    "JavaScript",
+    "PHP",
+    "React",
+    "FastAPI",
+    "MySQL",
+    "PostgreSQL",
+    "WordPress",
   ];
 
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-[#171A18] text-[#F5F3EC] pt-28 pb-20 sm:pt-36 sm:pb-28 border-b border-[#2A2E2A]"
+      className="relative overflow-hidden bg-[#141714] text-[#F5F3EC] pt-28 pb-20 sm:pt-36 sm:pb-28 border-b border-[#2A2E2A]"
     >
       {/* Subtle architectural hairline grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.22]"
+        className="pointer-events-none absolute inset-0 opacity-[0.26]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, #282C28 1px, transparent 1px), linear-gradient(to bottom, #282C28 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
+            "linear-gradient(to right, #282E28 1px, transparent 1px), linear-gradient(to bottom, #282E28 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
         }}
       />
 
       <AmbientBackground variant="hero" />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1080px] px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Editorial Column */}
           <motion.div {...fadeProps} className="lg:col-span-7">
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-[#2E332E] bg-[#202320] px-3.5 py-2 mb-8">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-[#323832] bg-[#1D211D]/90 px-3.5 py-2 mb-7">
               <span
-                className="h-1.5 w-1.5 bg-[#77836F]"
+                className="h-1.5 w-1.5 rounded-full bg-[#8A9682]"
                 aria-hidden="true"
               />
               <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#C7CBC2]">
@@ -61,16 +89,16 @@ export function Hero() {
               </span>
             </div>
 
-            <h1 className="font-[family-name:var(--font-manrope)] text-[2.125rem] sm:text-5xl lg:text-[3.35rem] font-semibold tracking-[-0.025em] leading-[1.09] text-[#F5F3EC]">
+            <h1 className="font-[family-name:var(--font-manrope)] text-[2.25rem] sm:text-5xl lg:text-[3.35rem] font-semibold tracking-[-0.025em] leading-[1.08] text-[#F5F3EC]">
               {hero.headlinePrefix}{" "}
-              <span className="font-[family-name:var(--font-dm-serif)] italic font-normal text-[#DFDDD4]">
+              <span className="font-[family-name:var(--font-dm-serif)] italic font-normal text-[#E2DFD5]">
                 {hero.headlineHighlight}
               </span>{" "}
               {hero.headlineMid}{" "}
               <span className="text-[#C7CBC2]">{hero.headlineEnd}</span>
             </h1>
 
-            <p className="mt-7 max-w-2xl text-base sm:text-lg leading-[1.7] text-[#B8BDB4]">
+            <p className="mt-7 max-w-2xl text-base sm:text-lg leading-[1.72] text-[#BFC4BB]">
               {hero.supportingText}
             </p>
 
@@ -78,7 +106,7 @@ export function Hero() {
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <a
                 href={hero.primaryCta.href}
-                className="group inline-flex h-12 items-center gap-2.5 bg-[#F5F3EC] px-6 text-sm font-medium tracking-[0.01em] text-[#171A18] transition-colors duration-200 hover:bg-[#E2DFD5] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#B77B61]"
+                className="group inline-flex h-12 items-center gap-2.5 bg-[#F5F3EC] px-6 text-sm font-medium tracking-[0.01em] text-[#141714] transition-all duration-200 hover:bg-[#E2DFD5] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#B77B61]"
               >
                 <span>{hero.primaryCta.label}</span>
                 <ArrowRight
@@ -89,24 +117,35 @@ export function Hero() {
 
               <a
                 href={hero.secondaryCta.href}
-                className="inline-flex h-12 items-center gap-2 border border-[#3B403B] bg-[#202320] px-6 text-sm font-medium tracking-[0.01em] text-[#F5F3EC] transition-colors duration-200 hover:border-[#77836F] hover:bg-[#262A26] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#77836F]"
+                className="inline-flex h-12 items-center gap-2 border border-[#3E453E] bg-[#1D211D] px-6 text-sm font-medium tracking-[0.01em] text-[#F5F3EC] transition-all duration-200 hover:border-[#8A9682] hover:bg-[#252A25] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#77836F]"
               >
                 <span>{hero.secondaryCta.label}</span>
               </a>
             </div>
 
-            {/* Subtle Exploring Line */}
-            <div className="mt-12 pt-6 border-t border-[#2A2E2A] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <span className="font-mono text-xs tracking-[0.08em] uppercase text-[#8A9682]">
+            {/* Current Technology Interests Row */}
+            <div className="mt-11 pt-6 border-t border-[#2A2E2A]">
+              <span className="block font-mono text-[10px] tracking-[0.14em] uppercase text-[#9AA692] mb-3">
                 {hero.exploringLabel}
               </span>
-              <p className="text-sm text-[#D4D3CA] tracking-[0.01em]">
-                {hero.exploringTopics.join("  ·  ")}
-              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {hero.exploringTopics.map((topic) => (
+                  <span
+                    key={topic}
+                    className="inline-flex items-center gap-2 border border-[#2D332D] bg-[#1B1F1B] px-3 py-1.5 font-mono text-xs text-[#DFDDD4]"
+                  >
+                    <span
+                      className="h-1 w-1 rounded-full bg-[#C78A70]"
+                      aria-hidden="true"
+                    />
+                    {topic}
+                  </span>
+                ))}
+              </div>
             </div>
           </motion.div>
 
-          {/* Right Column: Editorial Developer Information Panel */}
+          {/* Right Column: Editorial Developer Snapshot Panel */}
           <motion.div
             {...(prefersReducedMotion
               ? {}
@@ -122,128 +161,134 @@ export function Hero() {
             className="lg:col-span-5"
           >
             <aside
-              aria-label="Developer profile summary"
-              className="relative border border-[#2E332E] bg-[#202320] p-5 sm:p-7"
+              aria-label="Developer profile snapshot"
+              className="relative border border-[#2F352F] border-t-2 border-t-[#77836F] bg-[#1D211D]/95 p-5 sm:p-6 shadow-[0_24px_48px_-28px_rgba(0,0,0,0.65)]"
             >
-              {/* Restrained corner registration ticks */}
+              {/* Subtle corner registration ticks */}
               <span
                 aria-hidden="true"
-                className="absolute -top-px -left-px h-2.5 w-2.5 border-t border-l border-[#B77B61]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -top-px -right-px h-2.5 w-2.5 border-t border-r border-[#B77B61]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-px -left-px h-2.5 w-2.5 border-b border-l border-[#77836F]"
+                className="absolute -bottom-px -left-px h-2.5 w-2.5 border-b border-l border-[#B77B61]"
               />
               <span
                 aria-hidden="true"
                 className="absolute -bottom-px -right-px h-2.5 w-2.5 border-b border-r border-[#77836F]"
               />
 
-              {/* Header Bar */}
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#2C312C]">
-                <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#9AA692]">
-                  DEVELOPER PROFILE / 001
-                </span>
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#A3A89E]">
-                  {person.location}
+              {/* Top Studio Header */}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#2C312C]">
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[#B77B61]"
+                  />
+                  <span className="font-mono text-[11px] tracking-[0.15em] uppercase text-[#DFDDD4]">
+                    PROFILE / DEVELOPER SNAPSHOT
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] tracking-[0.12em] text-[#9AA692]">
+                  001
                 </span>
               </div>
 
-              {/* Editorial Panel Statement */}
-              <div className="py-5 border-b border-[#2C312C]">
-                <p className="font-[family-name:var(--font-dm-serif)] italic text-2xl sm:text-[26px] leading-[1.25] text-[#F5F3EC]">
-                  &ldquo;Ideas into practical digital experiences.&rdquo;
-                </p>
+              {/* Identity & Role */}
+              <div className="py-4 border-b border-[#2C312C] flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-[family-name:var(--font-manrope)] text-lg font-semibold text-[#F5F3EC]">
+                    {person.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#C7CBC2]">
+                    Information Technology Graduate · B.Sc. IT (2026)
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-1.5 border border-[#2E342E] bg-[#141714] px-2.5 py-1 text-[11px] font-mono text-[#BFC4BB] shrink-0">
+                  <MapPin className="h-3 w-3 text-[#C78A70]" aria-hidden="true" />
+                  <span>Mumbai</span>
+                </div>
               </div>
 
-              {/* Current Focus */}
-              <div className="py-5 border-b border-[#2C312C]">
-                <span className="block font-mono text-[10px] tracking-[0.16em] uppercase text-[#9DA39A] mb-3.5">
-                  CURRENT FOCUS
+              {/* Core Focus Pillars */}
+              <div className="py-4 border-b border-[#2C312C] space-y-2.5">
+                <span className="block font-mono text-[10px] tracking-[0.16em] uppercase text-[#9AA692]">
+                  CORE DISCIPLINES
                 </span>
-                <ul className="space-y-2.5">
-                  {currentFocusItems.map((item) => (
-                    <li
-                      key={item.index}
-                      className="flex items-center gap-3 text-sm"
+                {focusPillars.map((pillar) => {
+                  const Icon = pillar.icon;
+                  return (
+                    <div
+                      key={pillar.index}
+                      className="flex items-start justify-between gap-3 border border-[#2A2F2A] bg-[#141714] px-3.5 py-2.5"
                     >
-                      <span className="font-mono text-xs text-[#C78A70]">
-                        {item.index}
+                      <div className="flex items-start gap-2.5">
+                        <Icon
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#C78A70]"
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <p className="text-xs font-semibold text-[#F5F3EC]">
+                            {pillar.label}
+                          </p>
+                          <p className="text-[11px] text-[#9DA39A]">
+                            {pillar.detail}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#8A9682]">
+                        {pillar.index}
                       </span>
-                      <span className="text-[#56634F]" aria-hidden="true">
-                        —
-                      </span>
-                      <span className="font-medium text-[#E5E3DA]">
-                        {item.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Featured Project Callout */}
-              <div className="py-5 border-b border-[#2C312C]">
+              {/* Technologies I Work With */}
+              <div className="py-4 border-b border-[#2C312C]">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#9DA39A]">
-                    FEATURED PROJECT
+                  <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#9AA692]">
+                    TECHNOLOGIES I WORK WITH
+                  </span>
+                  <Code2 className="h-3.5 w-3.5 text-[#8A9682]" aria-hidden="true" />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {coreStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="border border-[#2C322C] bg-[#141714] px-2.5 py-1 font-mono text-[11px] text-[#D4D3CA]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Current Learning Interests & Location Footer */}
+              <div className="pt-4 space-y-3">
+                <div>
+                  <span className="block font-mono text-[10px] tracking-[0.16em] uppercase text-[#9AA692]">
+                    CURRENT LEARNING INTERESTS
+                  </span>
+                  <p className="mt-1 text-xs leading-relaxed text-[#DFDDD4]">
+                    Next.js, Blockchain &amp; emerging technologies
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-[#2A2E2A] flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[#9DA39A]">
+                    {person.location}
                   </span>
                   <a
                     href="#projects"
-                    aria-label="View MedIntel AI featured project in Selected Works"
                     className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.12em] uppercase text-[#D49B82] hover:text-[#F5F3EC] transition-colors"
                   >
-                    <span>VIEW</span>
+                    <span>Featured: MedIntel AI</span>
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </a>
-                </div>
-
-                <div className="border border-[#2C312C] bg-[#171A18] p-4">
-                  <p className="font-[family-name:var(--font-manrope)] text-base font-semibold text-[#F5F3EC]">
-                    MedIntel AI
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#B8BDB4]">
-                    Pharmaceutical Complaint Management System.
-                  </p>
-                  <div className="mt-3 pt-3 border-t border-[#262A26] flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
-                    <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#9AA692]">
-                      Technology:
-                    </span>
-                    <span className="font-mono text-[11px] text-[#DFDDD4]">
-                      FastAPI · React · LangGraph · Groq
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Currently Exploring */}
-              <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span className="block font-mono text-[10px] tracking-[0.16em] uppercase text-[#9DA39A]">
-                    CURRENTLY EXPLORING
-                  </span>
-                  <p className="mt-1 font-mono text-xs text-[#D4D3CA]">
-                    Next.js · Solidity · Blockchain
-                  </p>
-                </div>
-
-                <div
-                  className="flex items-center gap-1.5 self-end sm:self-center"
-                  aria-hidden="true"
-                >
-                  <span className="h-1.5 w-4 bg-[#77836F]" />
-                  <span className="h-1.5 w-4 bg-[#B77B61]" />
-                  <span className="h-1.5 w-4 bg-[#F5F3EC]" />
                 </div>
               </div>
             </aside>
           </motion.div>
         </div>
 
-        {/* Elegant transition cue to Section 03 */}
+        {/* Transition cue to About */}
         <div className="mt-16 flex items-center justify-between border-t border-[#262A26] pt-6">
           <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#9AA096]">
             SCROLL TO EXPLORE PORTFOLIO

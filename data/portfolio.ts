@@ -91,7 +91,7 @@ export const portfolioData = {
       href: "#projects",
     },
     secondaryCta: {
-      label: "Get In Touch",
+      label: "Contact Me",
       href: "#contact",
     },
   },
@@ -237,23 +237,23 @@ export const portfolioData = {
       "Tools and technologies I've worked with across development, databases, data visualization and software testing.",
     groups: [
       {
-        category: "PROGRAMMING LANGUAGES",
+        category: "Programming Languages",
         items: ["Python", "Core Java", "PHP", "JavaScript"],
       },
       {
-        category: "FRONTEND",
+        category: "Frontend Development",
         items: ["HTML5", "CSS3", "Bootstrap", "Responsive Web Design"],
       },
       {
-        category: "DATABASE",
+        category: "Databases",
         items: ["MySQL", "PostgreSQL", "Oracle", "RDBMS"],
       },
       {
-        category: "PLATFORMS",
+        category: "Platforms and Tools",
         items: ["WordPress", "WooCommerce"],
       },
       {
-        category: "DATA & TESTING",
+        category: "Data and Software Testing",
         items: [
           "Power BI",
           "Manual Testing",

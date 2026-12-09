@@ -11,6 +11,7 @@ const emptySubscribe = () => () => {};
 export function Navbar() {
   const [activeId, setActiveId] = useState<string>("home");
   const [overHero, setOverHero] = useState<boolean>(true);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [resumeNotice, setResumeNotice] = useState<string | null>(null);
   const { resolvedTheme } = useTheme();
@@ -31,6 +32,14 @@ export function Navbar() {
       } else {
         setOverHero(window.scrollY < 400);
       }
+
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        maxScroll > 0
+          ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100))
+          : 0;
+      setScrollProgress(progress);
 
       // Determine active section deterministically regardless of section height
       const scrollBottom =
@@ -111,7 +120,8 @@ export function Navbar() {
     <header
       className={`fixed top-0 inset-x-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${headerClasses}`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 lg:gap-6 px-6 lg:px-8">
+      <div className="relative">
+        <div className="mx-auto flex h-16 max-w-[1080px] items-center justify-between gap-4 lg:gap-6 px-6 lg:px-8">
         {/* Left: Brand Wordmark */}
         <a
           href="#home"
@@ -191,6 +201,23 @@ export function Navbar() {
               <Menu className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
+        </div>
+        </div>
+
+        {/* Scroll progress indicator along bottom edge of fixed navigation bar */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+        >
+          <div
+            data-testid="scroll-progress-bar"
+            className="h-full transition-[width] duration-75 ease-out motion-reduce:transition-none"
+            style={{
+              width: `${scrollProgress}%`,
+              background:
+                "linear-gradient(90deg, #56634F 0%, #77836F 48%, #B77B61 100%)",
+            }}
+          />
         </div>
       </div>
 
