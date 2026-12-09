@@ -5,6 +5,7 @@ import { AmbientBackground } from "./AmbientBackground";
 import { GitHubIcon } from "./BrandIcons";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
+import { TiltCard3D } from "./TiltCard3D";
 
 function ProjectBrowserFrame({
   src,
@@ -20,8 +21,13 @@ function ProjectBrowserFrame({
   caption?: string;
 }) {
   return (
-    <div className="group/shot">
-      <div className="overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[var(--surface-paper)] transition-colors duration-300 group-hover/shot:border-[var(--accent-sage)]">
+    <div className="group/shot relative" style={{ perspective: "900px" }}>
+      {/* Offset 3D Backplate Depth Sheet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-1.5 top-1.5 bottom-0 translate-y-1.5 rounded-sm border border-[var(--border-strong)]/60 bg-[var(--surface-recessed)]/75 transition-transform duration-300 group-hover/shot:translate-x-1 group-hover/shot:translate-y-2.5"
+      />
+      <div className="relative z-10 overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[var(--surface-paper)] shadow-[0_12px_26px_-18px_rgba(23,26,24,0.28)] dark:shadow-[0_14px_30px_-16px_rgba(0,0,0,0.6)] transition-all duration-300 ease-out group-hover/shot:-translate-y-1.5 group-hover/shot:[transform:rotateX(1.8deg)_rotateY(-1.2deg)] group-hover/shot:border-[var(--accent-sage)] group-hover/shot:shadow-[0_22px_38px_-18px_rgba(23,26,24,0.34)] dark:group-hover/shot:shadow-[0_24px_42px_-16px_rgba(0,0,0,0.72)]">
         {/* Studio Browser Frame Top Bar */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-recessed)] px-3 py-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -41,12 +47,12 @@ function ProjectBrowserFrame({
             alt={alt}
             fill
             sizes={sizes}
-            className="object-cover object-top transition-transform duration-500 ease-out group-hover/shot:scale-[1.02]"
+            className="object-cover object-top transition-transform duration-500 ease-out group-hover/shot:scale-[1.03]"
           />
         </div>
       </div>
       {caption && (
-        <div className="mt-2 flex items-center justify-between font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+        <div className="relative z-10 mt-3 flex items-center justify-between font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
           <span>{caption}</span>
         </div>
       )}
@@ -85,10 +91,11 @@ export function Projects() {
           />
         </Reveal>
 
-        {/* Project 01 — Featured Editorial Case Study */}
+        {/* Project 01 — Featured Editorial 3D Case Study */}
         {featuredProject && (
           <Reveal delay={0.08} className="mt-14">
-            <article className="group border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-terracotta)] bg-[var(--surface-paper)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-sage)]/70 hover:shadow-[0_16px_36px_-18px_rgba(23,26,24,0.16)] dark:hover:shadow-[0_18px_38px_-18px_rgba(0,0,0,0.5)]">
+            <TiltCard3D maxTilt={2.2}>
+              <article className="group relative border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-terracotta)] bg-[var(--surface-paper)] shadow-[0_18px_42px_-24px_rgba(23,26,24,0.2)] dark:shadow-[0_22px_46px_-22px_rgba(0,0,0,0.62)] transition-all duration-300 hover:border-[var(--accent-sage)]/80 hover:shadow-[0_28px_54px_-22px_rgba(23,26,24,0.26)] dark:hover:shadow-[0_28px_56px_-20px_rgba(0,0,0,0.75)]">
               {/* Case Study Ribbon */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-recessed)] px-5 sm:px-7 py-3">
                 <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[var(--accent-terracotta-ink)]">
@@ -100,8 +107,8 @@ export function Projects() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Left Gallery Column: Two Vertically Stacked Real Screenshots */}
-                <div className="lg:col-span-6 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] flex flex-col justify-center gap-4 bg-[var(--surface-muted)]/45">
+                {/* Left Gallery Column: Two Vertically Stacked Real Screenshots with Layered 3D Frames */}
+                <div className="lg:col-span-6 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border-hairline)] flex flex-col justify-center gap-6 bg-[var(--surface-muted)]/45">
                   {featuredProject.previewImage && (
                     <ProjectBrowserFrame
                       src={featuredProject.previewImage}
@@ -203,10 +210,11 @@ export function Projects() {
                 </div>
               </div>
             </article>
+            </TiltCard3D>
           </Reveal>
         )}
 
-        {/* Projects 02 & 03 — Asymmetrical Case-Study Presentations */}
+        {/* Projects 02 & 03 — Asymmetrical 3D Case-Study Presentations */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {secondaryProjects.map((project, idx) => (
             <Reveal
@@ -214,11 +222,12 @@ export function Projects() {
               delay={0.12 + idx * 0.06}
               className={idx === 0 ? "lg:col-span-7" : "lg:col-span-5"}
             >
-              <article
-                className={`group flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-5 sm:p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-sage)]/70 hover:shadow-[0_14px_34px_-16px_rgba(23,26,24,0.14)] dark:hover:shadow-[0_16px_36px_-16px_rgba(0,0,0,0.45)] ${
-                  secondaryTopAccents[idx % secondaryTopAccents.length]
-                }`}
-              >
+              <TiltCard3D maxTilt={3.2} className="h-full">
+                <article
+                  className={`group flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-5 sm:p-7 shadow-[0_14px_34px_-22px_rgba(23,26,24,0.18)] dark:shadow-[0_18px_38px_-20px_rgba(0,0,0,0.55)] transition-all duration-300 hover:border-[var(--accent-sage)]/75 hover:shadow-[0_22px_44px_-18px_rgba(23,26,24,0.22)] dark:hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.68)] ${
+                    secondaryTopAccents[idx % secondaryTopAccents.length]
+                  }`}
+                >
                 <div>
                   {project.previewImage && (
                     <ProjectBrowserFrame
@@ -288,6 +297,7 @@ export function Projects() {
                   )}
                 </div>
               </article>
+              </TiltCard3D>
             </Reveal>
           ))}
         </div>
