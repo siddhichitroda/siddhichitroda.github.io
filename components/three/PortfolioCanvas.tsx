@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Eye, RotateCcw } from "lucide-react";
+import { Eye, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import {
@@ -11,15 +11,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { StudioRenderTier } from "./PortfolioScene";
-import { SceneFallback } from "./SceneFallback";
-import {
-  getHotspotMeta,
-  STUDIO_HOTSPOTS,
-  type StudioHotspotId,
-} from "./studioHotspots";
+import { DOMAIN_DOORS, type DomainDoorId } from "@/data/portfolio";
+import type { WorldRenderTier } from "./PortfolioWorld";
+import { WorldFallback } from "./WorldFallback";
 
-const StudioCanvasInner = dynamic(() => import("./StudioCanvasInner"), {
+const WorldCanvasInner = dynamic(() => import("./WorldCanvasInner"), {
   ssr: false,
 });
 
@@ -86,7 +82,7 @@ function subscribeResize(callback: () => void) {
   return () => window.removeEventListener("resize", callback);
 }
 
-function getTierSnapshot(): StudioRenderTier {
+function getTierSnapshot(): WorldRenderTier {
   const width = window.innerWidth;
   return width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
 }
@@ -110,10 +106,23 @@ function getVisibilitySnapshot(): boolean {
   return document.visibilityState === "visible";
 }
 
+interface PortfolioCanvasProps {
+  hoveredDoor: DomainDoorId | null;
+  selectedDoor: DomainDoorId | null;
+  onHoverDoor: (id: DomainDoorId | null) => void;
+  onSelectDoor: (id: DomainDoorId) => void;
+}
+
 /**
- * Lazy-loaded, theme-reactive 3D Digital Studio container with WebGL fallback and viewport pause control.
+ * Single lazy-loaded WebGL container rendering Siddhi's architectural four-door gallery,
+ * with automatic mobile simplification, off-screen frame pausing, and graceful CSS-3D fallback.
  */
-export function PortfolioCanvas() {
+export function PortfolioCanvas({
+  hoveredDoor,
+  selectedDoor,
+  onHoverDoor,
+  onSelectDoor,
+}: PortfolioCanvasProps) {
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const webglReady = useSyncExternalStore(
@@ -121,7 +130,7 @@ export function PortfolioCanvas() {
     () => detectWebGLSupport(),
     () => false
   );
-  const tier = useSyncExternalStore<StudioRenderTier>(
+  const tier = useSyncExternalStore<WorldRenderTier>(
     subscribeResize,
     getTierSnapshot,
     () => "desktop"
@@ -138,119 +147,125 @@ export function PortfolioCanvas() {
   );
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const [hasEnteredViewport, setHasEnteredViewport] = useState(true);
+  const [hasApproached, setHasApproached] = useState(false);
   const [isInViewport, setIsInViewport] = useState(true);
   const [contextLost, setContextLost] = useState(false);
-  const [manualFallback, setManualFallback] = useState(false);
-
-  const [hoveredHotspot, setHoveredHotspot] = useState<StudioHotspotId | null>(
-    null
-  );
-  const [selectedHotspot, setSelectedHotspot] =
-    useState<StudioHotspotId>("workstation");
+  const [manualModeOverride, setManualModeOverride] = useState<
+    "auto" | "webgl" | "fallback"
+  >("auto");
 
   useEffect(() => {
     const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      return;
+    }
 
-    const observer = new IntersectionObserver(
+    const preloadObserver = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        setIsInViewport(entry.isIntersecting);
-        if (entry.isIntersecting) {
-          setHasEnteredViewport(true);
+        if (entries[0]?.isIntersecting) {
+          setHasApproached(true);
         }
       },
-      { rootMargin: "140px 0px", threshold: 0.02 }
+      { rootMargin: "950px 0px", threshold: 0.01 }
     );
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        setIsInViewport(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: "80px 0px", threshold: 0.02 }
+    );
+
+    preloadObserver.observe(node);
+    visibilityObserver.observe(node);
+    return () => {
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
   }, []);
 
   const isDark = mounted ? resolvedTheme === "dark" : false;
-  const activeId = hoveredHotspot ?? selectedHotspot;
-  const activeMeta = getHotspotMeta(activeId);
+  const webglSupported = mounted && webglReady && !contextLost;
 
-  const webglAvailable = mounted && webglReady && !contextLost;
-  const canRenderWebGL = webglAvailable && hasEnteredViewport && !manualFallback;
+  // On phones (<640px), default to smooth touch-friendly CSS-3D hallway unless visitor explicitly opts in
+  const preferWebGL =
+    manualModeOverride === "webgl"
+      ? true
+      : manualModeOverride === "fallback"
+      ? false
+      : tier !== "mobile";
+
+  const canRenderWebGL = webglSupported && preferWebGL && hasApproached;
+  const activeHoverMeta = DOMAIN_DOORS.find(
+    (d) => d.id === (hoveredDoor ?? selectedDoor)
+  );
 
   const fallbackNode = (
-    <SceneFallback
+    <WorldFallback
       isDark={isDark}
-      reason={!mounted ? "loading" : "fallback"}
-      activeHotspot={activeId}
-      onSelectHotspot={(id) => setSelectedHotspot(id)}
+      reason={
+        !mounted
+          ? "loading"
+          : tier === "mobile" && manualModeOverride === "auto"
+          ? "mobile"
+          : "fallback"
+      }
+      hoveredDoor={hoveredDoor}
+      selectedDoor={selectedDoor}
+      onHoverDoor={onHoverDoor}
+      onSelectDoor={onSelectDoor}
     />
   );
 
   return (
     <div
       ref={containerRef}
-      data-testid="digital-studio-stage"
-      aria-label="Siddhi's Digital Studio interactive 3D workspace"
-      className={`relative flex flex-col border transition-colors duration-300 shadow-[0_28px_64px_-28px_rgba(0,0,0,0.72)] ${
-        isDark
-          ? "border-[#303730] border-t-2 border-t-[#8A9682] bg-[#141714]"
-          : "border-[#383F38] border-t-2 border-t-[#B77B61] bg-[#EAE6DC]"
-      }`}
+      data-testid="architectural-world-stage"
+      aria-label="Interactive 3D architectural hallway featuring four domain doors"
+      className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-paper)] shadow-[0_28px_60px_-28px_rgba(24,59,58,0.28)] dark:shadow-[0_32px_68px_-24px_rgba(0,0,0,0.65)] transition-colors duration-300"
     >
-      {/* Top Studio Viewport Chrome Bar */}
-      <div
-        className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b transition-colors duration-300 ${
-          isDark
-            ? "border-[#2A302A] bg-[#1A1E1A] text-[#E6E3D8]"
-            : "border-[#D4CFC0] bg-[#FAF8F2] text-[#171A18]"
-        }`}
-      >
+      {/* Top Gallery Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-paper)] px-4 sm:px-6 py-3">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-[#B77B61]"
+            className="h-2.5 w-2.5 rounded-full bg-[var(--accent-marigold)]"
           />
-          <span className="font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.15em] uppercase">
-            SIDDHI&apos;S DIGITAL STUDIO
+          <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[var(--ink-primary)]">
+            SIDDHI&apos;S FOUR WORLDS · 3D GALLERY
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span
-            className={`hidden sm:inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase ${
-              isDark
-                ? "border-[#2F362F] bg-[#141714] text-[#9AA692]"
-                : "border-[#D0CBB9] bg-[#F5F3EC] text-[#56634F]"
-            }`}
-          >
-            <Box className="h-3 w-3" aria-hidden="true" />
-            <span>{isDark ? "Charcoal 3D" : "Warm Ivory 3D"}</span>
+          <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+            {canRenderWebGL
+              ? "Hover or Click Any Arch"
+              : "Tap Any Arch to Enter"}
           </span>
 
-          {webglAvailable && (
+          {webglSupported && (
             <button
               type="button"
-              onClick={() => setManualFallback((prev) => !prev)}
-              aria-label={
-                manualFallback
-                  ? "Enable interactive 3D canvas"
-                  : "Switch to static studio fallback"
+              data-testid="world-mode-toggle"
+              onClick={() =>
+                setManualModeOverride(canRenderWebGL ? "fallback" : "webgl")
               }
-              title={manualFallback ? "Show 3D view" : "Switch to static view"}
-              className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase cursor-pointer transition-colors ${
-                isDark
-                  ? "border-[#313831] bg-[#141714] text-[#C7CBC2] hover:border-[#8A9682]"
-                  : "border-[#CCC6B4] bg-[#F5F3EC] text-[#292D29] hover:border-[#56634F]"
-              }`}
+              aria-label={
+                canRenderWebGL
+                  ? "Switch to CSS 2D/Lite gallery view"
+                  : "Enable interactive 3D WebGL view"
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)] px-3 py-1 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--ink-primary)] hover:border-[var(--accent-coral)] transition-colors cursor-pointer"
             >
-              {manualFallback ? (
-                <>
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                  <span>3D View</span>
-                </>
-              ) : (
+              {canRenderWebGL ? (
                 <>
                   <Eye className="h-3 w-3" aria-hidden="true" />
                   <span>2D/Lite</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  <span>3D View</span>
                 </>
               )}
             </button>
@@ -258,114 +273,87 @@ export function PortfolioCanvas() {
         </div>
       </div>
 
-      {/* Main 3D WebGL Viewport or Fallback */}
-      <div
-        className={`relative w-full h-[330px] sm:h-[390px] lg:h-[420px] ${
-          isDark ? "bg-[#141714]" : "bg-[#EDE9DE]"
-        }`}
-      >
-        {canRenderWebGL ? (
+      {/* Main 3D Corridor Stage or Architectural Fallback */}
+      {canRenderWebGL ? (
+        <div className="relative h-[400px] sm:h-[460px] lg:h-[500px] w-full">
           <CanvasErrorBoundary
             fallback={fallbackNode}
             onError={() => setContextLost(true)}
           >
-            <StudioCanvasInner
+            <WorldCanvasInner
               isDark={isDark}
               tier={tier}
               reducedMotion={reducedMotion}
               isInViewport={isInViewport && isTabVisible}
-              activeHotspot={selectedHotspot}
-              onHoverHotspot={setHoveredHotspot}
-              onSelectHotspot={(id) => setSelectedHotspot(id)}
+              hoveredDoor={hoveredDoor}
+              selectedDoor={selectedDoor}
+              onHoverDoor={onHoverDoor}
+              onSelectDoor={onSelectDoor}
               onContextLost={() => setContextLost(true)}
             />
           </CanvasErrorBoundary>
-        ) : (
-          fallbackNode
-        )}
 
-        {/* Restrained Corner Interaction Hint (HTML Overlay, Non-Blocking, shown only in live 3D mode) */}
-        {canRenderWebGL && (
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-3 left-3 border px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] uppercase backdrop-blur-xs ${
-              isDark
-                ? "border-[#313831]/85 bg-[#141714]/75 text-[#BFC4BB]"
-                : "border-[#CFC9B7]/90 bg-[#FAF8F2]/85 text-[#545A52]"
-            }`}
-          >
-            {tier === "mobile"
-              ? "Drag gently · Tap chips below"
-              : "Move cursor · Hover 3D modules"}
+          {/* Architectural Floor Door Nameplate Overlay Strip (keeps canvas typography clean!) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 px-4 sm:px-6 flex justify-center">
+            <div className="pointer-events-auto grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[920px]">
+              {DOMAIN_DOORS.map((door) => {
+                const isLit = hoveredDoor === door.id || selectedDoor === door.id;
+                return (
+                  <button
+                    key={door.id}
+                    type="button"
+                    onMouseEnter={() => onHoverDoor(door.id)}
+                    onMouseLeave={() => onHoverDoor(null)}
+                    onClick={() => onSelectDoor(door.id)}
+                    data-testid={`door-plaque-${door.id}`}
+                    className={`group flex flex-col items-center rounded-lg border px-2 py-2 text-center backdrop-blur-md transition-all duration-200 cursor-pointer ${
+                      isLit
+                        ? "border-[var(--accent-marigold)] bg-[var(--ink-primary)] text-[var(--surface-page)] -translate-y-1 shadow-lg"
+                        : "border-[var(--border-strong)]/85 bg-[var(--surface-paper)]/90 text-[var(--ink-primary)] hover:-translate-y-0.5 hover:border-[var(--accent-coral)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: door.accentHex }}
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono text-[9px] tracking-[0.12em] uppercase opacity-75">
+                        {door.number}
+                      </span>
+                    </div>
+                    <span className="mt-0.5 font-[family-name:var(--font-manrope)] text-[11px] sm:text-xs font-bold leading-tight">
+                      {door.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        fallbackNode
+      )}
 
-      {/* Interactive HTML Telemetry & Module Bar */}
-      <div
-        className={`border-t px-4 py-3 transition-colors duration-300 ${
-          isDark
-            ? "border-[#2A302A] bg-[#1A1E1A]"
-            : "border-[#D4CFC0] bg-[#FAF8F2]"
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-current/10">
-          <div>
-            <span
-              className={`block font-mono text-[9px] tracking-[0.14em] uppercase ${
-                isDark ? "text-[#9AA692]" : "text-[#56634F]"
-              }`}
-            >
-              Active Studio Module
-            </span>
-            <p
-              className={`font-[family-name:var(--font-manrope)] text-sm font-semibold ${
-                isDark ? "text-[#F5F3EC]" : "text-[#171A18]"
-              }`}
-            >
-              {activeMeta.title}
-            </p>
-          </div>
+      {/* Live Door Indicator Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--surface-recessed)]/65 px-4 sm:px-6 py-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`font-mono text-[11px] ${
-              isDark ? "text-[#D49B82]" : "text-[#8A5038]"
-            }`}
-          >
-            {activeMeta.stackSummary}
-          </span>
+            className="h-2 w-2 rounded-full shrink-0"
+            style={{
+              backgroundColor: activeHoverMeta?.accentHex ?? "#183B3A",
+            }}
+            aria-hidden="true"
+          />
+          <p className="font-mono text-[11px] text-[var(--ink-primary)] truncate">
+            {activeHoverMeta
+              ? `Door ${activeHoverMeta.number} · ${activeHoverMeta.title} — ${activeHoverMeta.tagline}`
+              : "Select a doorway to open its space"}
+          </p>
         </div>
-
-        {/* Interactive Hotspot Switcher Chips (Touch & Keyboard Friendly) */}
-        <div
-          role="group"
-          aria-label="Inspect 3D studio objects"
-          className="flex flex-wrap gap-1.5"
-        >
-          {STUDIO_HOTSPOTS.map((spot) => {
-            const isSelected = activeId === spot.id;
-            return (
-              <button
-                key={spot.id}
-                type="button"
-                onClick={() => setSelectedHotspot(spot.id)}
-                onMouseEnter={() => setHoveredHotspot(spot.id)}
-                onMouseLeave={() => setHoveredHotspot(null)}
-                aria-pressed={selectedHotspot === spot.id}
-                className={`px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] border transition-all duration-150 cursor-pointer ${
-                  isSelected
-                    ? isDark
-                      ? "border-[#C78A70] bg-[#252B25] text-[#F5F3EC]"
-                      : "border-[#B77B61] bg-[#F5F3EC] text-[#171A18] font-medium"
-                    : isDark
-                    ? "border-[#2D332D] bg-[#141714] text-[#9DA39A] hover:border-[#77836F] hover:text-[#DFDDD4]"
-                    : "border-[#D8D3C4] bg-[#F2EFE6] text-[#545A52] hover:border-[#77836F] hover:text-[#171A18]"
-                }`}
-              >
-                {spot.shortLabel}
-              </button>
-            );
-          })}
-        </div>
+        <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--accent-coral-ink)] shrink-0">
+          {activeHoverMeta ? activeHoverMeta.architecturalCue : "Four Interactive Chambers"}
+        </span>
       </div>
     </div>
   );

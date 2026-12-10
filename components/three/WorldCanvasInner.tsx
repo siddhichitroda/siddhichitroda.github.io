@@ -3,36 +3,35 @@
 import { Canvas } from "@react-three/fiber";
 import type { TouchEvent } from "react";
 import { useCallback, useEffect, useRef } from "react";
-import {
-  PortfolioScene,
-  type StudioRenderTier,
-} from "./PortfolioScene";
-import type { StudioHotspotId } from "./studioHotspots";
+import type { DomainDoorId } from "@/data/portfolio";
+import { PortfolioWorld, type WorldRenderTier } from "./PortfolioWorld";
 
-interface StudioCanvasInnerProps {
+interface WorldCanvasInnerProps {
   isDark: boolean;
-  tier: StudioRenderTier;
+  tier: WorldRenderTier;
   reducedMotion: boolean;
   isInViewport: boolean;
-  activeHotspot: StudioHotspotId | null;
-  onHoverHotspot: (id: StudioHotspotId | null) => void;
-  onSelectHotspot: (id: StudioHotspotId) => void;
+  hoveredDoor: DomainDoorId | null;
+  selectedDoor: DomainDoorId | null;
+  onHoverDoor: (id: DomainDoorId | null) => void;
+  onSelectDoor: (id: DomainDoorId) => void;
   onContextLost: () => void;
 }
 
 /**
- * Client-only WebGL canvas wrapper with DPR throttling, off-screen frame pausing, and touch-drag support.
+ * Client-only WebGL canvas wrapper for the architectural four-door world with DPR cap and viewport pausing.
  */
-export default function StudioCanvasInner({
+export default function WorldCanvasInner({
   isDark,
   tier,
   reducedMotion,
   isInViewport,
-  activeHotspot,
-  onHoverHotspot,
-  onSelectHotspot,
+  hoveredDoor,
+  selectedDoor,
+  onHoverDoor,
+  onSelectDoor,
   onContextLost,
-}: StudioCanvasInnerProps) {
+}: WorldCanvasInnerProps) {
   const touchOffsetRef = useRef({ x: 0, y: 0 });
   const touchOriginRef = useRef<{ x: number; y: number } | null>(null);
   const isUnmountingRef = useRef(false);
@@ -67,11 +66,11 @@ export default function StudioCanvasInner({
 
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     if (!touchOriginRef.current || e.touches.length !== 1) return;
-    const dx = (e.touches[0].clientX - touchOriginRef.current.x) / 140;
-    const dy = (e.touches[0].clientY - touchOriginRef.current.y) / 140;
+    const dx = (e.touches[0].clientX - touchOriginRef.current.x) / 160;
+    const dy = (e.touches[0].clientY - touchOriginRef.current.y) / 160;
     touchOffsetRef.current = {
       x: Math.max(-0.85, Math.min(0.85, dx)),
-      y: Math.max(-0.6, Math.min(0.6, -dy)),
+      y: Math.max(-0.5, Math.min(0.5, -dy)),
     };
   };
 
@@ -92,10 +91,10 @@ export default function StudioCanvasInner({
         dpr={dpr}
         frameloop={isInViewport && !reducedMotion ? "always" : "demand"}
         camera={{
-          position: [0, 1.48, tier === "mobile" ? 7.05 : 5.65],
-          fov: tier === "mobile" ? 36 : 34,
+          position: [0, 1.32, tier === "tablet" ? 7.35 : 6.1],
+          fov: 38,
           near: 0.1,
-          far: 40,
+          far: 32,
         }}
         gl={{
           antialias: tier !== "mobile",
@@ -117,14 +116,15 @@ export default function StudioCanvasInner({
           };
         }}
       >
-        <PortfolioScene
+        <PortfolioWorld
           isDark={isDark}
           tier={tier}
           reducedMotion={reducedMotion}
-          activeHotspot={activeHotspot}
-          getTouchOffset={getTouchOffset}
-          onHoverHotspot={onHoverHotspot}
-          onSelectHotspot={onSelectHotspot}
+          hoveredDoor={hoveredDoor}
+          selectedDoor={selectedDoor}
+          touchOffset={getTouchOffset}
+          onHoverDoor={onHoverDoor}
+          onSelectDoor={onSelectDoor}
         />
       </Canvas>
     </div>

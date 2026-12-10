@@ -45,8 +45,8 @@ const metadataBaseUrl = new URL(productionSiteUrl);
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#171A18" },
-    { media: "(prefers-color-scheme: dark)", color: "#171A18" },
+    { media: "(prefers-color-scheme: light)", color: "#F1E7D8" },
+    { media: "(prefers-color-scheme: dark)", color: "#112221" },
   ],
 };
 

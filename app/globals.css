@@ -3,47 +3,76 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Default hybrid appearance: warm ivory & paper white content surfaces */
-  --surface-page: #F5F3EC;
-  --surface-paper: #FBFAF6;
-  --surface-muted: #ECE9DF;
-  --surface-recessed: #EFECE3;
-  --surface-hero: #141714;
-  --surface-hero-elevated: #1D211D;
+  /* Configurable Blazer Hover Color */
+  --suit-hover-color: #70263D;
 
-  --ink-primary: #171A18;
-  --ink-secondary: #292D29;
-  --ink-muted: #545A52;
+  /* Core Signature Palette — Warm Oat & Deep Forest Teal */
+  --warm-oat: #F1E7D8;
+  --forest-teal: #183B3A;
+  --forest-teal-deep: #112A29;
+  --dark-ink: #26312D;
 
-  --border-hairline: #DCD9CE;
-  --border-strong: #C5C1B4;
+  --accent-coral: #CC735B;
+  --accent-coral-ink: #A34D37;
+  --accent-sage: #9AA985;
+  --accent-olive: #4F685B;
+  --accent-marigold: #D5A64D;
+  --accent-marigold-ink: #8E6518;
+  --accent-rose: #D9A59B;
 
-  --accent-sage: #77836F;
-  --accent-olive: #56634F;
-  --accent-terracotta: #B77B61;
-  --accent-terracotta-ink: #8A5038;
+  /* Semantic Surface & Typography Tokens (Light Theme) */
+  --surface-page: #F1E7D8;
+  --surface-paper: #FAF4EA;
+  --surface-muted: #E8DAC6;
+  --surface-recessed: #E3D3BE;
+  --surface-hero: #F1E7D8;
+  --surface-hero-elevated: #FAF4EA;
+
+  --ink-primary: #183B3A;
+  --ink-secondary: #26312D;
+  --ink-muted: #4C5D56;
+
+  --border-hairline: #D8C7B1;
+  --border-strong: #B6A188;
+
+  /* Backwards-compatible accent aliases */
+  --accent-terracotta: #CC735B;
+  --accent-terracotta-ink: #A34D37;
 }
 
 .dark {
-  /* Full dark theme across all sections */
-  --surface-page: #141714;
-  --surface-paper: #1B1F1B;
-  --surface-muted: #202420;
-  --surface-recessed: #171A17;
-  --surface-hero: #141714;
-  --surface-hero-elevated: #1D211D;
+  /* Complementary Dark Theme — Deep Forest & Warm Charcoal Surfaces */
+  --suit-hover-color: #70263D;
 
-  --ink-primary: #F5F3EC;
-  --ink-secondary: #D4D3CA;
-  --ink-muted: #9BA097;
+  --warm-oat: #F1E7D8;
+  --forest-teal: #D8E4DD;
+  --forest-teal-deep: #0E1F1E;
+  --dark-ink: #1C2725;
 
-  --border-hairline: #2B302B;
-  --border-strong: #3D443D;
+  --accent-coral: #DC8269;
+  --accent-coral-ink: #EC9C85;
+  --accent-sage: #9AA985;
+  --accent-olive: #AEC09A;
+  --accent-marigold: #DDB25F;
+  --accent-marigold-ink: #E6C174;
+  --accent-rose: #D9A59B;
 
-  --accent-sage: #8A9682;
-  --accent-olive: #95A58B;
-  --accent-terracotta: #C78A70;
-  --accent-terracotta-ink: #D49B82;
+  --surface-page: #112221;
+  --surface-paper: #172B2A;
+  --surface-muted: #1D3432;
+  --surface-recessed: #132524;
+  --surface-hero: #0F1F1E;
+  --surface-hero-elevated: #172B2A;
+
+  --ink-primary: #F1E7D8;
+  --ink-secondary: #D9D2C5;
+  --ink-muted: #9EB0A8;
+
+  --border-hairline: #284240;
+  --border-strong: #3A5D5A;
+
+  --accent-terracotta: #DC8269;
+  --accent-terracotta-ink: #EC9C85;
 }
 
 @theme inline {
@@ -205,12 +234,17 @@ body {
 }
 
 ::selection {
-  background-color: #77836F;
-  color: #FBFAF6;
+  background-color: #183B3A;
+  color: #F1E7D8;
+}
+
+.dark ::selection {
+  background-color: #CC735B;
+  color: #112221;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent-terracotta);
+  outline: 2px solid var(--accent-coral);
   outline-offset: 3px;
 }

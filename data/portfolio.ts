@@ -1,7 +1,38 @@
+export type DomainDoorId =
+  | "build-lab"
+  | "ai-lab"
+  | "experience-lab"
+  | "creative-corner";
+
 export interface NavItem {
   label: string;
   href: string;
   id: string;
+}
+
+export interface DomainDoorData {
+  id: DomainDoorId;
+  number: string;
+  title: string;
+  tagline: string;
+  accentHex: string;
+  accentLabel: string;
+  architecturalCue: string;
+  summary: string;
+  items: string[];
+  featuredProjectId?: string;
+  featuredProjectLabel?: string;
+  note?: string;
+}
+
+export interface StoryMilestone {
+  index: string;
+  period: string;
+  category: string;
+  title: string;
+  organization: string;
+  description: string;
+  highlights: string[];
 }
 
 export interface AboutHighlight {
@@ -45,55 +76,208 @@ export interface LearningInterest {
   note: string;
 }
 
+export const DOMAIN_DOORS: readonly DomainDoorData[] = [
+  {
+    id: "build-lab",
+    number: "01",
+    title: "Build Lab",
+    tagline: "Web Development & Practical Interfaces",
+    accentHex: "#183B3A",
+    accentLabel: "Deep Forest Teal",
+    architecturalCue: "Bracket Handle · Clean Code Bay",
+    summary:
+      "Designing and building responsive web pages, structured frontends, and practical web applications across modern and classic stacks.",
+    items: [
+      "Frontend development",
+      "HTML, CSS, JavaScript",
+      "React and Next.js",
+      "PHP and Bootstrap",
+      "Responsive website development",
+      "Smart Canteen project",
+    ],
+    featuredProjectId: "smart-canteen",
+    featuredProjectLabel: "Smart Canteen Token & Queue System",
+  },
+  {
+    id: "ai-lab",
+    number: "02",
+    title: "AI Lab",
+    tagline: "AI Workflows & Structured Intelligence",
+    accentHex: "#D5A64D",
+    accentLabel: "Warm Marigold",
+    architecturalCue: "Synapse Arch · Workflow Nodes",
+    summary:
+      "Exploring applied artificial intelligence, automated document extraction pipelines, and structured classification systems.",
+    items: [
+      "AI applications",
+      "MedIntel AI",
+      "AI-powered complaint management",
+      "Python and FastAPI",
+      "LangGraph and Groq API",
+      "Current AI learning interests",
+    ],
+    featuredProjectId: "medintel-ai",
+    featuredProjectLabel: "MedIntel AI — Complaint Management",
+  },
+  {
+    id: "experience-lab",
+    number: "03",
+    title: "Experience Lab",
+    tagline: "UI/UX Thinking & Interface Craft",
+    accentHex: "#CC735B",
+    accentLabel: "Burnt Coral",
+    architecturalCue: "Drafting Arch · Interface Grids",
+    summary:
+      "Crafting intuitive flows, balanced visual hierarchy, and thoughtful digital interfaces guided by design thinking principles.",
+    items: [
+      "UI/UX interests",
+      "Figma",
+      "Web interface design",
+      "User experience",
+      "Design thinking",
+    ],
+  },
+  {
+    id: "creative-corner",
+    number: "04",
+    title: "Creative Corner",
+    tagline: "Visual Storytelling & Creative Pursuits",
+    accentHex: "#9AA985",
+    accentLabel: "Muted Sage",
+    architecturalCue: "Gallery Arch · Studio Board",
+    summary:
+      "An additional creative outlet alongside software engineering—exploring layout composition, visual storytelling, and digital media.",
+    items: [
+      "Canva",
+      "Visual storytelling",
+      "Social media creative work",
+      "Video and photo editing interests",
+      "Poster and content creation",
+    ],
+    note: "Creative exploration pursued alongside my primary focus in web development and AI applications.",
+  },
+] as const;
+
 export const portfolioData = {
+  brandTitle: "SIDDHI — THE CREATIVE DEVELOPER",
+
   person: {
     name: "Siddhi Chitroda",
     brandName: "SIDDHI CHITRODA",
     roleLabel: "INFORMATION TECHNOLOGY GRADUATE",
-    focusLabel: "WEB DEVELOPMENT • AI APPLICATIONS",
+    focusLabel: "WEB DEVELOPMENT & AI APPLICATIONS",
     location: "Mumbai, Maharashtra",
     email: "siddhichitroda20@gmail.com",
     linkedin: "https://www.linkedin.com/in/siddhichitroda",
     github: "https://github.com/siddhichitroda",
     resumePath: "/resume/Siddhi_Chitroda_Resume.pdf",
+    portraitPath: "/images/profile/siddhi-cutout.png",
   },
 
   seo: {
-    title: "Siddhi Chitroda | Web Developer & AI Enthusiast",
+    title: "Siddhi Chitroda — The Creative Developer | Web & AI Portfolio",
     description:
-      "Explore the portfolio of Siddhi Chitroda, an Information Technology graduate interested in web development, AI applications and modern technologies.",
+      "Interactive 3D architectural portfolio of Siddhi Chitroda, Information Technology graduate building practical web applications, thoughtful UI/UX, and AI-powered systems.",
   },
 
   navItems: [
     { label: "Home", href: "#home", id: "home" },
-    { label: "About", href: "#about", id: "about" },
-    { label: "Experience", href: "#experience", id: "experience" },
+    { label: "Doors", href: "#worlds", id: "worlds" },
+    { label: "Story", href: "#story", id: "story" },
     { label: "Projects", href: "#projects", id: "projects" },
     { label: "Skills", href: "#skills", id: "skills" },
     { label: "Contact", href: "#contact", id: "contact" },
   ] satisfies NavItem[],
 
   hero: {
-    headlinePrefix: "Building",
-    headlineHighlight: "Thoughtful",
-    headlineMid: "Digital Experiences &",
-    headlineEnd: "Practical Software.",
+    studioLabel: "SIDDHI — THE CREATIVE DEVELOPER",
+    headlinePrefix: "Designing",
+    headlineHighlight: "Architectural",
+    headlineMid: "Web Spaces &",
+    headlineEnd: "Practical AI.",
     supportingText:
-      "Hi, I'm Siddhi Chitroda, an Information Technology graduate with hands-on experience in website development and building web applications. I enjoy turning ideas into useful digital experiences while continuously exploring emerging technologies.",
+      "Hi, I'm Siddhi Chitroda, an Information Technology graduate with hands-on experience in web development and building practical web applications. Step through the doors below to explore how I build, experiment with AI, shape interfaces, and create.",
     exploringLabel: "Currently exploring:",
     exploringTopics: [
       "Next.js",
       "AI Applications",
-      "Blockchain Technology",
+      "UI/UX Design",
     ],
     primaryCta: {
-      label: "Explore My Work",
-      href: "#projects",
+      label: "Explore My World",
+      href: "#worlds",
     },
     secondaryCta: {
       label: "Contact Me",
       href: "#contact",
     },
+  },
+
+  personalStory: {
+    sectionNumber: "02",
+    sectionLabel: "PERSONAL STORY",
+    heading: "Education, Experience & Growth",
+    subtitle:
+      "A clear view of my academic grounding in Information Technology, real-world website development internship, software builds, and ongoing explorations.",
+    milestones: [
+      {
+        index: "01",
+        period: "2023 — 2026",
+        category: "Education",
+        title: "Bachelor of Science in Information Technology",
+        organization: "Nagindas Khandwala College · Mumbai (91%)",
+        description:
+          "Built a strong foundation in programming, relational databases, software testing, and web technologies while graduating in 2026 with a 91% score.",
+        highlights: [
+          "Core subjects spanning RDBMS, Python, Java, PHP, and Web Development",
+          "Consistent academic performance culminating in 91% aggregate",
+          "Applied classroom theory to practical academic software systems",
+        ],
+      },
+      {
+        index: "02",
+        period: "July 2025 – September 2025",
+        category: "Internship Experience",
+        title: "Website Developer Intern",
+        organization: "Creo Elements LLP",
+        description:
+          "Gained practical hands-on website development and maintenance experience working across WordPress, WooCommerce, and responsive frontend code.",
+        highlights: [
+          "Developed and maintained WordPress websites",
+          "Customized themes, plugins, and WooCommerce features",
+          "Built responsive web pages using HTML, CSS, Bootstrap, and JavaScript",
+          "Performed website testing, debugging, and regular maintenance",
+        ],
+      },
+      {
+        index: "03",
+        period: "Project Builds",
+        category: "Web & AI Systems",
+        title: "Turning Ideas into Working Software",
+        organization: "MedIntel AI · Smart Canteen · Food Donation",
+        description:
+          "Developed full-stack and AI-assisted projects addressing everyday workflows—ranging from pharmaceutical complaint automation to campus queue management and food donation coordination.",
+        highlights: [
+          "MedIntel AI combining FastAPI, LangGraph, Groq API, PyMuPDF, and React",
+          "Smart Canteen digital token and queue tracking using PHP & MySQL",
+          "Food Donation platform linking food donors, NGOs, and volunteers",
+        ],
+      },
+      {
+        index: "04",
+        period: "Now & Next",
+        category: "Emerging Interests",
+        title: "Always Learning. Always Building.",
+        organization: "Next.js · AI Applications · Blockchain Fundamentals",
+        description:
+          "Continuously strengthening my engineering skills in modern React/Next.js interfaces, practical LLM workflows, design thinking in Figma, and foundational emerging technologies.",
+        highlights: [
+          "Next.js App Router & interactive UI craft",
+          "Structured AI applications and extraction pipelines",
+          "Blockchain & Web3 architectural fundamentals",
+        ],
+      },
+    ] satisfies StoryMilestone[],
   },
 
   about: {
@@ -151,7 +335,7 @@ export const portfolioData = {
     sectionLabel: "SELECTED WORKS",
     heading: "Selected Works",
     subtitle:
-      "A collection of projects where I've explored ideas, developed solutions and applied my technical knowledge.",
+      "Click any project showcase to inspect its architecture, screenshots, verified technology stack, and source repository.",
     items: [
       {
         id: "medintel-ai",
@@ -232,20 +416,20 @@ export const portfolioData = {
   skills: {
     sectionNumber: "04",
     sectionLabel: "CAPABILITIES",
-    heading: "Technologies & Tools",
+    heading: "Skills & Ability Card",
     subtitle:
-      "Tools and technologies I've worked with across development, databases, data visualization and software testing.",
+      "Tools and technologies I've worked with across programming, frontend engineering, databases, platforms, and software testing.",
     groups: [
       {
-        category: "Programming Languages",
+        category: "Programming",
         items: ["Python", "Core Java", "PHP", "JavaScript"],
       },
       {
-        category: "Frontend Development",
+        category: "Frontend",
         items: ["HTML5", "CSS3", "Bootstrap", "Responsive Web Design"],
       },
       {
-        category: "Databases",
+        category: "Database",
         items: ["MySQL", "PostgreSQL", "Oracle", "RDBMS"],
       },
       {
@@ -253,7 +437,7 @@ export const portfolioData = {
         items: ["WordPress", "WooCommerce"],
       },
       {
-        category: "Data and Software Testing",
+        category: "Data and Testing",
         items: [
           "Power BI",
           "Manual Testing",
@@ -317,7 +501,7 @@ export const portfolioData = {
   },
 
   contact: {
-    sectionNumber: "08",
+    sectionNumber: "06",
     sectionLabel: "CONTACT",
     heading: "Have an Idea? Let's Connect.",
     subtitle:

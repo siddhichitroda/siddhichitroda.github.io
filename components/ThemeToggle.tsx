@@ -4,13 +4,9 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
-interface ThemeToggleProps {
-  onHeroSurface?: boolean;
-}
-
 const emptySubscribe = () => () => {};
 
-export function ThemeToggle({ onHeroSurface = false }: ThemeToggleProps) {
+export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -18,15 +14,14 @@ export function ThemeToggle({ onHeroSurface = false }: ThemeToggleProps) {
     () => false
   );
 
-  const surfaceClasses = onHeroSurface
-    ? "border-[#323732] text-[#F5F3EC] hover:border-[#77836F] hover:bg-[#242824]"
-    : "border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--accent-sage)] hover:bg-[var(--surface-muted)]";
+  const surfaceClasses =
+    "border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-primary)] hover:border-[var(--accent-coral)] hover:bg-[var(--surface-muted)]";
 
   if (!mounted) {
     return (
       <span
         aria-hidden="true"
-        className={`inline-flex h-9 w-9 items-center justify-center border transition-colors ${surfaceClasses}`}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${surfaceClasses}`}
       />
     );
   }
@@ -38,21 +33,17 @@ export function ThemeToggle({ onHeroSurface = false }: ThemeToggleProps) {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={
-        isDark
-          ? "Switch to light hybrid theme"
-          : "Switch to full dark theme"
+        isDark ? "Switch to warm oat light theme" : "Switch to deep forest dark theme"
       }
       title={
-        isDark
-          ? "Switch to default hybrid appearance"
-          : "Switch to dark mode"
+        isDark ? "Switch to Warm Oat theme" : "Switch to Deep Forest dark mode"
       }
-      className={`inline-flex h-9 w-9 items-center justify-center border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-sage)] ${surfaceClasses}`}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-coral)] ${surfaceClasses}`}
     >
       {isDark ? (
-        <Moon className="h-4 w-4 text-[#C78A70]" aria-hidden="true" />
+        <Moon className="h-4 w-4 text-[var(--accent-marigold)]" aria-hidden="true" />
       ) : (
-        <Sun className="h-4 w-4 text-[#B77B61]" aria-hidden="true" />
+        <Sun className="h-4 w-4 text-[var(--accent-coral)]" aria-hidden="true" />
       )}
     </button>
   );

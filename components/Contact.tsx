@@ -25,11 +25,11 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative bg-[var(--surface-page)] border-t border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
+      className="relative bg-[var(--surface-muted)]/55 border-t border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
     >
       <AmbientBackground variant="contact" />
 
-      <div className="relative z-10 mx-auto max-w-[1080px] px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-start">
           {/* Left Heading, CTAs & Direct Email */}
           <Reveal className="lg:col-span-6">
@@ -40,11 +40,10 @@ export function Contact() {
               subtitle={contact.subtitle}
             />
 
-            {/* Primary Contact CTA Row */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${person.email}`}
-                className="group inline-flex items-center gap-2.5 bg-[var(--ink-primary)] text-[var(--surface-page)] px-5 py-3 text-sm font-medium transition-colors duration-200 hover:bg-[var(--accent-olive)] hover:text-[#F5F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-sage)]"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--ink-primary)] text-[var(--surface-page)] px-6 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-[var(--accent-coral)] hover:text-[#FAF4EA]"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>Email Directly</span>
@@ -54,7 +53,7 @@ export function Contact() {
                 href={person.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--surface-paper)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--accent-sage)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-sage)]"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-paper)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--accent-coral)] hover:bg-[var(--surface-page)]"
               >
                 <GitHubIcon className="h-4 w-4" aria-hidden="true" />
                 <span>GitHub</span>
@@ -64,22 +63,21 @@ export function Contact() {
                 href={person.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--surface-paper)] px-4 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--accent-terracotta)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-sage)]"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-paper)] px-5 py-3 text-sm font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--accent-coral)] hover:bg-[var(--surface-page)]"
               >
                 <LinkedInIcon className="h-4 w-4" aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
             </div>
 
-            {/* Copyable Email Box */}
-            <div className="mt-8 border border-[var(--border-hairline)] bg-[var(--surface-paper)] px-5 py-4">
+            <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] px-5 py-4 shadow-xs">
               <span className="block font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
                 Direct Email Address
               </span>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <a
                   href={`mailto:${person.email}`}
-                  className="font-[family-name:var(--font-manrope)] text-base sm:text-lg font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-terracotta)] transition-colors break-all"
+                  className="font-[family-name:var(--font-manrope)] text-base sm:text-lg font-medium text-[var(--ink-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-coral)] transition-colors break-all"
                 >
                   {person.email}
                 </a>
@@ -88,7 +86,7 @@ export function Contact() {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent-sage)] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3.5 py-1.5 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent-coral)] cursor-pointer transition-colors"
                 >
                   {copied ? (
                     <>
@@ -111,8 +109,8 @@ export function Contact() {
 
           {/* Right Framed Channel Ledger */}
           <Reveal delay={0.08} className="lg:col-span-6">
-            <div className="border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-terracotta)] bg-[var(--surface-paper)]">
-              <div className="flex items-center justify-between gap-2 px-5 py-3 bg-[var(--surface-recessed)] border-b border-[var(--border-hairline)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] border-t-4 border-t-[var(--accent-coral)] bg-[var(--surface-paper)] shadow-sm">
+              <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-[var(--surface-recessed)] border-b border-[var(--border-hairline)]">
                 <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[var(--ink-secondary)]">
                   Direct Channels
                 </span>
@@ -124,10 +122,10 @@ export function Contact() {
               <div className="divide-y divide-[var(--border-hairline)]">
                 <a
                   href={`mailto:${person.email}`}
-                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]"
+                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]/60"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-terracotta-ink)] group-hover:border-[var(--accent-terracotta)] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-coral-ink)] group-hover:border-[var(--accent-coral)] transition-colors">
                       <Mail className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -149,10 +147,10 @@ export function Contact() {
                   href={person.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]"
+                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]/60"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-olive)] group-hover:border-[var(--accent-sage)] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-olive)] group-hover:border-[var(--accent-coral)] transition-colors">
                       <LinkedInIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -174,10 +172,10 @@ export function Contact() {
                   href={person.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]"
+                  className="group flex items-center justify-between px-5 py-5 transition-colors hover:bg-[var(--surface-muted)]/60"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] group-hover:border-[var(--accent-sage)] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-primary)] group-hover:border-[var(--accent-coral)] transition-colors">
                       <GitHubIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -198,10 +196,10 @@ export function Contact() {
                 <a
                   href={person.resumePath}
                   download="Siddhi_Chitroda_Resume.pdf"
-                  className="group flex items-center justify-between px-5 py-5 bg-[var(--surface-recessed)]/50 transition-colors hover:bg-[var(--surface-muted)]"
+                  className="group flex items-center justify-between px-5 py-5 bg-[var(--surface-recessed)]/50 transition-colors hover:bg-[var(--surface-muted)]/80"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-olive)] group-hover:border-[var(--accent-sage)] transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--accent-marigold-ink)] group-hover:border-[var(--accent-coral)] transition-colors">
                       <Download className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">

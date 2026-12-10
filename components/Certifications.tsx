@@ -12,7 +12,7 @@ export function Certifications() {
       id="certifications"
       className="bg-[var(--surface-page)] py-20 sm:py-24 transition-colors duration-300"
     >
-      <div className="mx-auto max-w-[1080px] px-6 lg:px-8">
+      <div className="mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <Reveal className="lg:col-span-4">
             <SectionHeader
@@ -21,18 +21,17 @@ export function Certifications() {
               title={certifications.heading}
             />
 
-            {/* Framed Credential Summary Panel */}
-            <div className="mt-8 border border-[var(--border-hairline)] bg-[var(--surface-paper)] p-5 border-t-2 border-t-[var(--accent-olive)]">
+            <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] border-t-4 border-t-[var(--accent-marigold)] bg-[var(--surface-paper)] p-5 shadow-xs">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
                   Credential Ledger
                 </span>
                 <Award
-                  className="h-4 w-4 text-[var(--accent-terracotta-ink)]"
+                  className="h-4 w-4 text-[var(--accent-coral-ink)]"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-3 font-[family-name:var(--font-dm-serif)] text-3xl text-[var(--ink-primary)]">
+              <p className="mt-3 font-[family-name:var(--font-dm-serif)] text-4xl text-[var(--ink-primary)]">
                 {totalCount}
               </p>
               <p className="mt-1 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--accent-olive)]">
@@ -42,9 +41,8 @@ export function Certifications() {
           </Reveal>
 
           <Reveal delay={0.08} className="lg:col-span-8">
-            <div className="border border-[var(--border-hairline)] bg-[var(--surface-paper)]">
-              {/* Top Ledger Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-[var(--surface-recessed)] border-b border-[var(--border-hairline)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-paper)] shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[var(--surface-recessed)] border-b border-[var(--border-hairline)]">
                 <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--ink-secondary)]">
                   Academic &amp; Self-Directed Courses
                 </span>
@@ -76,7 +74,7 @@ export function Certifications() {
                       }`}
                     >
                       <div className="flex items-start gap-3.5">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-page)] font-mono text-[11px] text-[var(--accent-terracotta-ink)] transition-colors duration-200 group-hover:border-[var(--accent-sage)] group-hover:text-[var(--accent-olive)]">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--surface-page)] font-mono text-[11px] font-semibold text-[var(--accent-coral-ink)] transition-colors duration-200 group-hover:border-[var(--accent-coral)]">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <span className="text-sm sm:text-[15px] font-medium text-[var(--ink-primary)] leading-snug">
@@ -85,21 +83,20 @@ export function Certifications() {
                       </div>
 
                       <Award
-                        className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--border-strong)] transition-colors duration-200 group-hover:text-[var(--accent-olive)]"
+                        className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--border-strong)] transition-colors duration-200 group-hover:text-[var(--accent-coral)]"
                         aria-hidden="true"
                       />
                     </div>
                   );
                 })}
 
-                {/* Clean filler cell when odd count on 2-column grid */}
                 {certifications.items.length % 2 !== 0 && (
                   <div
                     aria-hidden="true"
-                    className="hidden sm:flex items-center justify-between bg-[var(--surface-recessed)] px-5 py-4.5 font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--ink-muted)]"
+                    className="hidden sm:flex items-center justify-between bg-[var(--surface-recessed)]/60 px-5 py-4.5 font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--ink-muted)]"
                   >
                     <span>Continuous Study</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-sage)]" />
+                    <span className="h-2 w-2 rounded-full bg-[var(--accent-sage)]" />
                   </div>
                 )}
               </div>
