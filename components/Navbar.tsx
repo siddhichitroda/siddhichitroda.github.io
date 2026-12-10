@@ -104,9 +104,10 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/92 text-[var(--ink-primary)] backdrop-blur-md transition-colors duration-300">
+    <>
+      <header className="fixed top-0 inset-x-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/92 text-[var(--ink-primary)] backdrop-blur-md transition-colors duration-300">
       <div className="relative">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 pl-5 pr-2.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 pl-5 pr-14 sm:px-6 sm:pr-20 lg:px-8 lg:pr-24">
           {/* Left: Brand Title */}
           <Link
             href={isHome ? "#home" : "/"}
@@ -183,8 +184,6 @@ export function Navbar() {
                 <Menu className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
-
-            <ThemeCord />
           </div>
         </div>
 
@@ -199,7 +198,7 @@ export function Navbar() {
             style={{
               width: `${scrollProgress}%`,
               background:
-                "linear-gradient(90deg, #183B3A 0%, #9AA985 40%, #D5A64D 72%, #CC735B 100%)",
+                "linear-gradient(90deg, #1A1818 0%, #6B5C5C 36%, #C4B0B0 70%, #A4552C 100%)",
             }}
           />
         </div>
@@ -270,5 +269,7 @@ export function Navbar() {
         </nav>
       )}
     </header>
+    <ThemeCord />
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DomainPageView } from "@/components/DomainPageView";
+import { DomainRoomPage } from "@/components/domain/DomainRoomPage";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
@@ -16,7 +16,7 @@ export default function BuildLabPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <DomainPageView domainId="build-lab" />
+      <DomainRoomPage domainId="build-lab" />
       <Footer />
     </div>
   );

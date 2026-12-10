@@ -18,11 +18,11 @@ export function Skills() {
   const prefersReducedMotion = useReducedMotion();
 
   const groupAccents = [
-    "border-t-2 border-t-[#183B3A]",
-    "border-t-2 border-t-[#CC735B]",
-    "border-t-2 border-t-[#D5A64D]",
-    "border-t-2 border-t-[#9AA985]",
-    "border-t-2 border-t-[#D9A59B]",
+    "border-t-2 border-t-[#22304A]",
+    "border-t-2 border-t-[#4A3540]",
+    "border-t-2 border-t-[#7A8670]",
+    "border-t-2 border-t-[#A4552C]",
+    "border-t-2 border-t-[#6B5C5C]",
   ];
 
   return (

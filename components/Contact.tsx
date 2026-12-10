@@ -43,7 +43,7 @@ export function Contact() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${person.email}`}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--ink-primary)] text-[var(--surface-page)] px-6 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-[var(--accent-coral)] hover:text-[#FAF4EA]"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--btn-bg)] text-[var(--btn-fg)] px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-terracotta)] hover:text-[#F0ECE9]"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>Email Directly</span>

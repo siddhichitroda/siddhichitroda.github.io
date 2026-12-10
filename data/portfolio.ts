@@ -82,8 +82,8 @@ export const DOMAIN_DOORS: readonly DomainDoorData[] = [
     number: "01",
     title: "Build Lab",
     tagline: "Web Development & Practical Interfaces",
-    accentHex: "#183B3A",
-    accentLabel: "Deep Forest Teal",
+    accentHex: "#22304A",
+    accentLabel: "Midnight Slate",
     architecturalCue: "Bracket Handle · Clean Code Bay",
     summary:
       "Designing and building responsive web pages, structured frontends, and practical web applications across modern and classic stacks.",
@@ -103,8 +103,8 @@ export const DOMAIN_DOORS: readonly DomainDoorData[] = [
     number: "02",
     title: "AI Lab",
     tagline: "AI Workflows & Structured Intelligence",
-    accentHex: "#D5A64D",
-    accentLabel: "Warm Marigold",
+    accentHex: "#4A3540",
+    accentLabel: "Deep Plum",
     architecturalCue: "Synapse Arch · Workflow Nodes",
     summary:
       "Exploring applied artificial intelligence, automated document extraction pipelines, and structured classification systems.",
@@ -124,8 +124,8 @@ export const DOMAIN_DOORS: readonly DomainDoorData[] = [
     number: "03",
     title: "Experience Lab",
     tagline: "UI/UX Thinking & Interface Craft",
-    accentHex: "#CC735B",
-    accentLabel: "Burnt Coral",
+    accentHex: "#7A8670",
+    accentLabel: "Architectural Sage",
     architecturalCue: "Drafting Arch · Interface Grids",
     summary:
       "Crafting intuitive flows, balanced visual hierarchy, and thoughtful digital interfaces guided by design thinking principles.",
@@ -142,8 +142,8 @@ export const DOMAIN_DOORS: readonly DomainDoorData[] = [
     number: "04",
     title: "Creative Corner",
     tagline: "Visual Storytelling & Creative Pursuits",
-    accentHex: "#9AA985",
-    accentLabel: "Muted Sage",
+    accentHex: "#A4552C",
+    accentLabel: "Burnished Terracotta",
     architecturalCue: "Gallery Arch · Studio Board",
     summary:
       "An additional creative outlet alongside software engineering—exploring layout composition, visual storytelling, and digital media.",

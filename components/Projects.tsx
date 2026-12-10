@@ -211,7 +211,7 @@ export function Projects() {
                         <button
                           type="button"
                           onClick={() => setActiveProject(featuredProject)}
-                          className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-4 py-2.5 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--surface-page)] hover:bg-[var(--accent-coral)] hover:text-[#FAF4EA] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-full bg-[var(--btn-bg)] px-4 py-2.5 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--btn-fg)] hover:bg-[var(--accent-terracotta)] hover:text-[#F0ECE9] transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Open Details</span>
@@ -317,7 +317,7 @@ export function Projects() {
                       <button
                         type="button"
                         onClick={() => setActiveProject(project)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 py-2 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--surface-page)] hover:bg-[var(--accent-coral)] hover:text-[#FAF4EA] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-bg)] px-4 py-2 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--btn-fg)] hover:bg-[var(--accent-terracotta)] hover:text-[#F0ECE9] transition-colors cursor-pointer"
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Open Details</span>
@@ -469,7 +469,7 @@ export function Projects() {
                       href={activeProject.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 py-2.5 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--surface-page)] hover:bg-[var(--accent-coral)] hover:text-[#FAF4EA] transition-colors"
+                      className="inline-flex items-center gap-2 rounded-full bg-[var(--btn-bg)] px-5 py-2.5 text-xs font-semibold tracking-[0.04em] uppercase text-[var(--btn-fg)] hover:bg-[var(--accent-terracotta)] hover:text-[#F0ECE9] transition-colors"
                     >
                       <GitHubIcon className="h-4 w-4" aria-hidden="true" />
                       <span>Open GitHub Repository</span>

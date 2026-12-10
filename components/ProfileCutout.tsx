@@ -2,7 +2,14 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { type PointerEvent, type TouchEvent, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface ProfileCutoutProps {
   className?: string;
@@ -12,207 +19,218 @@ const PORTRAIT_WIDTH = 798;
 const PORTRAIT_HEIGHT = 1292;
 
 /**
- * Displays Siddhi's real transparent cutout naturally inside the Hero foreground
- * with a feathered ~80px cursor-local blazer spotlight clipped strictly to the pixel mask.
+ * Renders Siddhi's real transparent cutout starting in editorial monochrome (grayscale)
+ * and smoothly revealing the original full-color photograph inside a soft radial spotlight
+ * tracked across both the silhouette and a generous surrounding pointer halo.
  */
 export function ProfileCutout({ className = "" }: ProfileCutoutProps) {
   const prefersReducedMotion = useReducedMotion();
+  const interactionZoneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const spotScreenRef = useRef<HTMLDivElement>(null);
-  const spotColorRef = useRef<HTMLDivElement>(null);
-  const maskPixelsRef = useRef<{
-    width: number;
-    height: number;
-    data: Uint8ClampedArray;
-  } | null>(null);
+  const colorLayerRef = useRef<HTMLDivElement>(null);
 
-  const [isSpotActive, setIsSpotActive] = useState(false);
+  const [isRevealActive, setIsRevealActive] = useState(false);
 
-  // Decode pixel-exact blazer mask once offscreen for surgical pixel-level hover detection
-  useEffect(() => {
-    let active = true;
-    const maskImg = new window.Image();
-    maskImg.src = "/images/profile/siddhi-blazer-mask.png";
-    maskImg.onload = () => {
-      if (!active) return;
-      const offscreen = document.createElement("canvas");
-      offscreen.width = maskImg.naturalWidth || PORTRAIT_WIDTH;
-      offscreen.height = maskImg.naturalHeight || PORTRAIT_HEIGHT;
-      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return;
-      ctx.drawImage(maskImg, 0, 0);
-      const imgData = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
-      maskPixelsRef.current = {
-        width: offscreen.width,
-        height: offscreen.height,
-        data: imgData.data,
-      };
-    };
+  const lerpStateRef = useRef({
+    targetX: -300,
+    targetY: -300,
+    curX: -300,
+    curY: -300,
+    active: false,
+    rafId: null as number | null,
+  });
 
-    return () => {
-      active = false;
-    };
+  const applyMaskStyles = useCallback(
+    (x: number, y: number, radiusPx: number) => {
+      const layer = colorLayerRef.current;
+      if (!layer) return;
+      layer.style.setProperty("--reveal-x", `${x.toFixed(1)}px`);
+      layer.style.setProperty("--reveal-y", `${y.toFixed(1)}px`);
+      layer.style.setProperty("--reveal-r", `${radiusPx.toFixed(0)}px`);
+    },
+    []
+  );
+
+  const stopLerp = useCallback(() => {
+    const s = lerpStateRef.current;
+    if (s.rafId !== null) {
+      window.cancelAnimationFrame(s.rafId);
+      s.rafId = null;
+    }
   }, []);
 
-  const updateSpotAtPoint = (clientX: number, clientY: number) => {
+  useEffect(() => {
+    return () => stopLerp();
+  }, [stopLerp]);
+
+  const startLerp = useCallback(() => {
+    const s = lerpStateRef.current;
+    if (s.rafId !== null) return;
+
+    const step = () => {
+      const frame = frameRef.current;
+      const radius = frame
+        ? Math.min(130, Math.max(85, frame.getBoundingClientRect().width * 0.27))
+        : 112;
+
+      s.curX += (s.targetX - s.curX) * 0.28;
+      s.curY += (s.targetY - s.curY) * 0.28;
+      applyMaskStyles(s.curX, s.curY, radius);
+
+      const dx = Math.abs(s.targetX - s.curX);
+      const dy = Math.abs(s.targetY - s.curY);
+
+      if (!s.active && dx < 0.5 && dy < 0.5) {
+        s.rafId = null;
+        return;
+      }
+
+      if (dx < 0.35 && dy < 0.35) {
+        s.curX = s.targetX;
+        s.curY = s.targetY;
+        applyMaskStyles(s.curX, s.curY, radius);
+        s.rafId = null;
+        return;
+      }
+
+      s.rafId = window.requestAnimationFrame(step);
+    };
+
+    s.rafId = window.requestAnimationFrame(step);
+  }, [applyMaskStyles]);
+
+  const updatePoint = (clientX: number, clientY: number) => {
     const frameEl = frameRef.current;
-    const maskInfo = maskPixelsRef.current;
-    if (!frameEl || !maskInfo) {
-      setIsSpotActive(false);
-      return;
-    }
+    if (!frameEl) return;
 
     const rect = frameEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
+    const radius = Math.min(130, Math.max(85, rect.width * 0.27));
 
-    if (localX < 0 || localY < 0 || localX > rect.width || localY > rect.height) {
-      setIsSpotActive(false);
-      return;
+    const s = lerpStateRef.current;
+    if (!s.active) {
+      s.curX = localX;
+      s.curY = localY;
+      applyMaskStyles(localX, localY, radius);
     }
 
-    const px = Math.min(
-      maskInfo.width - 1,
-      Math.max(0, Math.floor((localX / rect.width) * maskInfo.width))
-    );
-    const py = Math.min(
-      maskInfo.height - 1,
-      Math.max(0, Math.floor((localY / rect.height) * maskInfo.height))
-    );
+    s.active = true;
+    s.targetX = localX;
+    s.targetY = localY;
+    setIsRevealActive(true);
 
-    const alpha = maskInfo.data[(py * maskInfo.width + px) * 4 + 3];
-    if (alpha <= 42) {
-      setIsSpotActive(false);
-      return;
+    if (prefersReducedMotion) {
+      s.curX = localX;
+      s.curY = localY;
+      applyMaskStyles(localX, localY, radius);
+    } else {
+      startLerp();
     }
+  };
 
-    const pxCoord = `${localX.toFixed(1)}px`;
-    const pyCoord = `${localY.toFixed(1)}px`;
-    spotScreenRef.current?.style.setProperty("--spot-x", pxCoord);
-    spotScreenRef.current?.style.setProperty("--spot-y", pyCoord);
-    spotColorRef.current?.style.setProperty("--spot-x", pxCoord);
-    spotColorRef.current?.style.setProperty("--spot-y", pyCoord);
-    setIsSpotActive(true);
+  const deactivateReveal = () => {
+    lerpStateRef.current.active = false;
+    setIsRevealActive(false);
+    stopLerp();
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
-    updateSpotAtPoint(e.clientX, e.clientY);
-  };
-
-  const handlePointerLeave = () => {
-    setIsSpotActive(false);
+    updatePoint(e.clientX, e.clientY);
   };
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
     if (e.touches.length === 1) {
-      updateSpotAtPoint(e.touches[0].clientX, e.touches[0].clientY);
+      updatePoint(e.touches[0].clientX, e.touches[0].clientY);
     }
   };
 
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     if (e.touches.length === 1) {
-      updateSpotAtPoint(e.touches[0].clientX, e.touches[0].clientY);
+      updatePoint(e.touches[0].clientX, e.touches[0].clientY);
     }
-  };
-
-  const handleTouchEnd = () => {
-    setIsSpotActive(false);
   };
 
   const entranceProps = prefersReducedMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 24, scale: 0.985 },
+        initial: { opacity: 0, y: 22, scale: 0.985 },
         animate: { opacity: 1, y: 0, scale: 1 },
         transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const },
       };
 
-  const maskStyles = {
-    maskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-    WebkitMaskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-    maskSize: "100% 100%",
-    WebkitMaskSize: "100% 100%",
-    maskRepeat: "no-repeat",
-    WebkitMaskRepeat: "no-repeat",
-  } as const;
-
   return (
     <motion.div
       {...entranceProps}
-      className={`relative select-none w-full max-w-[330px] sm:max-w-[390px] lg:max-w-[440px] mx-auto ${className}`}
+      className={`relative select-none w-full max-w-[350px] sm:max-w-[410px] lg:max-w-[465px] mx-auto ${className}`}
     >
-      {/* Floating Portrait Cutout standing cleanly in the foreground without background cards or circles */}
-      <motion.div
-        animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
-        transition={
-          prefersReducedMotion
-            ? undefined
-            : { duration: 6.8, repeat: Infinity, ease: "easeInOut" }
-        }
-        className="relative w-full"
-      >
-        {/* Subtle Floor Depth Shadow directly beneath waist base */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-2 left-1/2 h-6 w-[72%] -translate-x-1/2 rounded-full bg-[#183B3A]/20 blur-lg dark:bg-black/45"
-        />
+      {/* Subtle grounded contact shadow beneath cutout waist */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-2 left-1/2 h-6 w-[74%] -translate-x-1/2 rounded-full bg-[#1A1818]/18 blur-xl dark:bg-black/55"
+      />
 
+      {/* Expanded surrounding interaction halo so moving near Siddhi initiates smooth color reveal */}
+      <div
+        ref={interactionZoneRef}
+        data-testid="portrait-cutout-zone"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={deactivateReveal}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={deactivateReveal}
+        onTouchCancel={deactivateReveal}
+        className="relative -mx-8 -mt-8 px-8 pt-8 touch-pan-y"
+      >
         <div
           ref={frameRef}
           data-testid="portrait-cutout-frame"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-          className="relative w-full overflow-hidden touch-pan-y"
+          className="relative w-full overflow-hidden"
           style={{ aspectRatio: `${PORTRAIT_WIDTH} / ${PORTRAIT_HEIGHT}` }}
         >
-          {/* Base Untouched Real Portrait Cutout */}
+          {/* Layer 1 (Default): Original Portrait Rendered Completely Monochrome / Grayscale */}
           <Image
             src="/images/profile/siddhi-cutout.png"
             alt="Siddhi Chitroda wearing a black blazer"
             width={PORTRAIT_WIDTH}
             height={PORTRAIT_HEIGHT}
             priority
-            className="relative z-10 block h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(24,59,58,0.16)] dark:drop-shadow-[0_22px_36px_rgba(0,0,0,0.45)]"
-          />
-
-          {/* Feathered ~84px Radial Brush Spot Clipped Strictly to Blazer Pixels (--suit-hover-color) */}
-          <div
-            ref={spotScreenRef}
-            aria-hidden="true"
-            data-testid="blazer-spotlight-overlay"
-            data-active={isSpotActive ? "true" : "false"}
-            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 ease-out"
+            data-testid="portrait-grayscale-base"
+            className="relative z-10 block h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(26,24,24,0.16)] dark:drop-shadow-[0_22px_36px_rgba(0,0,0,0.45)]"
             style={{
-              opacity: isSpotActive ? 0.94 : 0,
-              mixBlendMode: "screen",
-              backgroundImage:
-                "radial-gradient(circle 84px at var(--spot-x, -200px) var(--spot-y, -200px), color-mix(in srgb, var(--suit-hover-color, #70263D) 94%, transparent) 0%, color-mix(in srgb, var(--suit-hover-color, #70263D) 56%, transparent) 46%, transparent 80%)",
-              ...maskStyles,
+              filter: "grayscale(1) contrast(1.06) brightness(1.02)",
             }}
           />
 
-          {/* Subtle Chromatic Depth Pass Matching Feathered Brush */}
+          {/* Layer 2: Authentic Full-Color Portrait Masked Inside Feathered Cursor Spotlight */}
           <div
-            ref={spotColorRef}
+            ref={colorLayerRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 ease-out"
+            data-testid="portrait-color-reveal"
+            data-active={isRevealActive ? "true" : "false"}
+            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ease-out"
             style={{
-              opacity: isSpotActive ? 0.38 : 0,
-              mixBlendMode: "color",
-              backgroundImage:
-                "radial-gradient(circle 84px at var(--spot-x, -200px) var(--spot-y, -200px), var(--suit-hover-color, #70263D) 0%, transparent 78%)",
-              ...maskStyles,
+              opacity: isRevealActive ? 1 : 0,
+              maskImage:
+                "radial-gradient(ellipse var(--reveal-r, 112px) calc(var(--reveal-r, 112px) * 1.14) at var(--reveal-x, -260px) var(--reveal-y, -260px), #000 0%, rgba(0,0,0,0.88) 40%, rgba(0,0,0,0.34) 70%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse var(--reveal-r, 112px) calc(var(--reveal-r, 112px) * 1.14) at var(--reveal-x, -260px) var(--reveal-y, -260px), #000 0%, rgba(0,0,0,0.88) 40%, rgba(0,0,0,0.34) 70%, transparent 100%)",
             }}
-          />
+          >
+            <Image
+              src="/images/profile/siddhi-cutout.png"
+              alt=""
+              width={PORTRAIT_WIDTH}
+              height={PORTRAIT_HEIGHT}
+              priority
+              className="block h-full w-full object-contain"
+            />
+          </div>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

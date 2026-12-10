@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DomainPageView } from "@/components/DomainPageView";
+import { DomainRoomPage } from "@/components/domain/DomainRoomPage";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
@@ -16,7 +16,7 @@ export default function AILabPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <DomainPageView domainId="ai-lab" />
+      <DomainRoomPage domainId="ai-lab" />
       <Footer />
     </div>
   );

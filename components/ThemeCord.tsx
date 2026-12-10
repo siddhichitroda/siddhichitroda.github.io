@@ -4,12 +4,24 @@ import { useTheme } from "next-themes";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 
 const emptySubscribe = () => () => {};
+
+function subscribeResize(cb: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("resize", cb, { passive: true });
+  return () => window.removeEventListener("resize", cb);
+}
+
+function getIsMobileWidth() {
+  if (typeof window === "undefined") return false;
+  return window.innerWidth < 640;
+}
 
 function subscribeReducedMotion(cb: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -23,15 +35,21 @@ function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-const BASE_CORD_LENGTH = 56;
-const PULL_THRESHOLD_PX = 36;
-const MAX_STRETCH_PX = 62;
+const PULL_THRESHOLD_PX = 42;
+const MAX_STRETCH_PX = 96;
 
 export function ThemeCord() {
   const { resolvedTheme, setTheme } = useTheme();
+  const uid = useId().replace(/:/g, "");
+
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
+    () => false
+  );
+  const isCompactMobile = useSyncExternalStore(
+    subscribeResize,
+    getIsMobileWidth,
     () => false
   );
   const reducedMotion = useSyncExternalStore(
@@ -41,6 +59,7 @@ export function ThemeCord() {
   );
 
   const isDark = mounted ? resolvedTheme === "dark" : false;
+  const restLength = isCompactMobile ? 74 : 194;
 
   const [stretch, setStretch] = useState(0);
   const [swayX, setSwayX] = useState(0);
@@ -53,7 +72,6 @@ export function ThemeCord() {
     themeRef.current = isDark;
   }, [isDark]);
 
-  // Physics refs for damped spring release & click recoil
   const springRef = useRef({
     y: 0,
     vy: 0,
@@ -94,11 +112,11 @@ export function ThemeCord() {
 
     const tick = () => {
       const s = springRef.current;
-      // Spring stiffness + damping tuned for crisp lamp-cord snap
-      const stiffnessY = 0.24;
-      const dampingY = 0.76;
-      const stiffnessX = 0.14;
-      const dampingX = 0.84;
+      // Underdamped spring constants for natural lamp-cord bounce & pendulum settle
+      const stiffnessY = 0.22;
+      const dampingY = 0.78;
+      const stiffnessX = 0.11;
+      const dampingX = 0.88;
 
       s.vy = (s.vy + -s.y * stiffnessY) * dampingY;
       s.y += s.vy;
@@ -110,10 +128,10 @@ export function ThemeCord() {
       setSwayX(s.x);
 
       const settled =
-        Math.abs(s.y) < 0.12 &&
-        Math.abs(s.vy) < 0.12 &&
-        Math.abs(s.x) < 0.12 &&
-        Math.abs(s.vx) < 0.12;
+        Math.abs(s.y) < 0.14 &&
+        Math.abs(s.vy) < 0.14 &&
+        Math.abs(s.x) < 0.14 &&
+        Math.abs(s.vx) < 0.14;
 
       if (settled) {
         s.y = 0;
@@ -143,9 +161,9 @@ export function ThemeCord() {
 
   const triggerPullImpulse = useCallback(() => {
     if (reducedMotion) return;
-    springRef.current.y = Math.max(springRef.current.y, 18);
-    springRef.current.vy = 7.5;
-    springRef.current.vx = (Math.random() > 0.5 ? 1 : -1) * 1.6;
+    springRef.current.y = Math.max(springRef.current.y, 26);
+    springRef.current.vy = 9.5;
+    springRef.current.vx = (Math.random() > 0.5 ? 1 : -1) * 3.4;
     startSpringLoop();
   }, [reducedMotion, startSpringLoop]);
 
@@ -159,7 +177,7 @@ export function ThemeCord() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Safe fallback on synthetic pointer events
+      // Synthetic event fallback
     }
 
     dragRef.current = {
@@ -181,12 +199,12 @@ export function ThemeCord() {
     const rawDy = e.clientY - drag.startY;
     drag.maxMoved = Math.max(drag.maxMoved, Math.hypot(rawDx, rawDy));
 
-    // Nonlinear resistance downward so it feels taut like a braided cord
+    // Progressive cord resistance downward + soft natural side deflection
     const nextStretch =
       rawDy > 0
-        ? Math.min(MAX_STRETCH_PX, rawDy * 0.74)
-        : Math.max(-6, rawDy * 0.18);
-    const nextSway = Math.max(-18, Math.min(18, rawDx * 0.36));
+        ? Math.min(MAX_STRETCH_PX, rawDy * 0.72)
+        : Math.max(-10, rawDy * 0.22);
+    const nextSway = Math.max(-28, Math.min(28, rawDx * 0.42));
 
     springRef.current.y = nextStretch;
     springRef.current.x = nextSway;
@@ -200,7 +218,10 @@ export function ThemeCord() {
     }
   };
 
-  const finishDrag = (e: React.PointerEvent<HTMLButtonElement>, cancelled = false) => {
+  const finishDrag = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    cancelled = false
+  ) => {
     const drag = dragRef.current;
     if (!isDragging || drag.pointerId !== e.pointerId) return;
 
@@ -234,172 +255,244 @@ export function ThemeCord() {
     }
   };
 
-  const currentLength = BASE_CORD_LENGTH + Math.max(-6, stretch);
-  const beadX = 22 + swayX;
-  const beadY = currentLength;
-  const ctrlX = 22 + swayX * 0.45;
-  const ctrlY = currentLength * 0.52;
-  const pullProgress = Math.max(0, Math.min(1, stretch / PULL_THRESHOLD_PX));
+  const currentLength = restLength + Math.max(-10, stretch);
+  const knobX = 32 + swayX;
+  const knobY = currentLength;
+  // Subtle natural bend midway down rope when displaced laterally or bouncing vertically
+  const bendX = 32 + swayX * 0.42 + (isDragging ? 0 : Math.sin(stretch * 0.08) * 1.4);
+  const bendY = currentLength * 0.52;
+
+  const ropePath = `M 32 14 Q ${bendX.toFixed(1)} ${bendY.toFixed(1)} ${knobX.toFixed(1)} ${knobY.toFixed(1)}`;
+  const shadowPath = `M 35 16 Q ${(bendX + 4.5).toFixed(1)} ${bendY.toFixed(1)} ${(knobX + 5).toFixed(1)} ${(knobY + 4).toFixed(1)}`;
+
+  const woodGradId = `woodKnob-${uid}`;
+  const mountGradId = `mountBar-${uid}`;
+  const ferruleGradId = `brassRing-${uid}`;
+  const braidGradId = `braidCord-${uid}`;
+  const dropShadowId = `cordDropShadow-${uid}`;
+
+  const totalSvgHeight = restLength + MAX_STRETCH_PX + 64;
 
   return (
-    <div className="pointer-events-none relative h-16 w-10 shrink-0 select-none overflow-visible">
-      {/* Left-side micro tooltip positioned next to finial so right viewport edge never clips */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute right-full mr-1.5 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--surface-paper)]/95 px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] shadow-sm transition-all duration-200 ${
-          isHovered || isDragging
-            ? "translate-x-0 opacity-100"
-            : "translate-x-1 opacity-0"
-        }`}
-        style={{ top: `${Math.max(46, beadY - 2)}px` }}
-      >
-        {isDragging
-          ? thresholdCrossed
-            ? isDark
-              ? "Dark Active"
-              : "Light Active"
-            : "Release to switch"
-          : isDark
-            ? "Pull · Light"
-            : "Pull · Dark"}
-      </span>
+    <div className="pointer-events-none fixed top-0 right-1.5 sm:right-5 z-[55] select-none overflow-visible">
+      <div className="relative w-16">
+        {/* Micro Tooltip anchored to the left of the wooden handle */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute right-full mr-1 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--surface-paper)]/96 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] shadow-sm transition-all duration-200 ${
+            isHovered || isDragging
+              ? "translate-x-0 opacity-100"
+              : "translate-x-1.5 opacity-0"
+          }`}
+          style={{ top: `${Math.round(knobY + 8)}px` }}
+        >
+          {isDragging
+            ? thresholdCrossed
+              ? isDark
+                ? "Dark Active"
+                : "Light Active"
+              : "Pull Down"
+            : isDark
+              ? "Pull · Light Mode"
+              : "Pull · Dark Mode"}
+        </span>
 
-      <button
-        type="button"
-        data-testid="theme-cord"
-        role="switch"
-        aria-checked={isDark}
-        aria-label={
-          isDark
-            ? "Theme pull cord. Currently dark theme. Pull down or click to switch to light theme."
-            : "Theme pull cord. Currently light theme. Pull down or click to switch to dark theme."
-        }
-        title="Pull or click to change theme"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={(e) => finishDrag(e, false)}
-        onPointerCancel={(e) => finishDrag(e, true)}
-        onKeyDown={handleKeyDown}
-        className={`pointer-events-auto group relative block w-10 touch-none focus-visible:outline-none ${
-          isDragging ? "cursor-grabbing" : "cursor-grab"
-        } ${!isDragging && stretch === 0 ? "theme-cord-idle" : ""}`}
-        style={{
-          height: `${Math.max(88, Math.round(beadY + 32))}px`,
-          WebkitTapHighlightColor: "transparent",
-        }}
-      >
+        {/* Visible Full Ceiling Fixture + Braided Rope Rendering */}
         <svg
-          width="44"
-          height="136"
-          viewBox="0 0 44 136"
+          width="64"
+          height={totalSvgHeight}
+          viewBox={`0 0 64 ${totalSvgHeight}`}
           fill="none"
           aria-hidden="true"
-          className="pointer-events-none h-[136px] w-full overflow-visible"
+          className="pointer-events-none block w-16 overflow-visible"
         >
-          {/* Brass ceiling grommet anchored at top bar edge */}
+          <defs>
+            {/* Turned walnut ceiling block gradient */}
+            <linearGradient id={mountGradId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#3B2313" />
+              <stop offset="32%" stopColor="#855635" />
+              <stop offset="68%" stopColor="#633D22" />
+              <stop offset="100%" stopColor="#261409" />
+            </linearGradient>
+
+            {/* Brass ferrule metallic collar */}
+            <linearGradient id={ferruleGradId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#7C5E32" />
+              <stop offset="35%" stopColor="#EAD2A4" />
+              <stop offset="70%" stopColor="#BA965A" />
+              <stop offset="100%" stopColor="#5D4420" />
+            </linearGradient>
+
+            {/* Realistic white/cream cotton cord shading */}
+            <linearGradient id={braidGradId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#CFC8BE" />
+              <stop offset="40%" stopColor="#FCFBF9" />
+              <stop offset="78%" stopColor="#E4DED5" />
+              <stop offset="100%" stopColor="#9A9086" />
+            </linearGradient>
+
+            {/* Sculpted walnut acorn finial 3D highlight */}
+            <radialGradient id={woodGradId} cx="36%" cy="32%" r="72%">
+              <stop offset="0%" stopColor="#BA8358" />
+              <stop offset="28%" stopColor="#8E5834" />
+              <stop offset="70%" stopColor="#552F17" />
+              <stop offset="100%" stopColor="#261207" />
+            </radialGradient>
+
+            <filter id={dropShadowId} x="-40%" y="-20%" width="200%" height="180%">
+              <feDropShadow
+                dx="3"
+                dy="5"
+                stdDeviation="3.2"
+                floodColor="#000000"
+                floodOpacity={isDark ? "0.52" : "0.22"}
+              />
+            </filter>
+          </defs>
+
+          {/* Soft Wall Cast Shadow Behind Braided Cord */}
+          <path
+            d={shadowPath}
+            stroke={isDark ? "rgba(0,0,0,0.45)" : "rgba(26,24,24,0.14)"}
+            strokeWidth="5.5"
+            strokeLinecap="round"
+            style={{ filter: "blur(2.5px)" }}
+          />
+
+          {/* Top Walnut Wooden Mounting Bar + Brass Grommet at Ceiling Edge */}
           <rect
-            x="14"
+            x="17"
             y="0"
-            width="16"
-            height="5"
+            width="30"
+            height="7"
             rx="1.5"
-            fill={isDark ? "#DDB25F" : "#183B3A"}
+            fill={`url(#${mountGradId})`}
           />
-          <circle
-            cx="22"
-            cy="5.5"
-            r="3"
-            fill={isDark ? "#284240" : "#FAF4EA"}
-            stroke={isDark ? "#DDB25F" : "#183B3A"}
+          <rect
+            x="23"
+            y="7"
+            width="18"
+            height="5"
+            rx="2"
+            fill={`url(#${mountGradId})`}
+          />
+          <rect
+            x="27"
+            y="11"
+            width="10"
+            height="4"
+            rx="1.5"
+            fill={`url(#${ferruleGradId})`}
+          />
+
+          {/* Multi-Layered Realistic Braided Cotton Cord */}
+          <path
+            d={ropePath}
+            stroke={`url(#${braidGradId})`}
+            strokeWidth="4.4"
+            strokeLinecap="round"
+          />
+          {/* Braided diagonal weave highlights */}
+          <path
+            d={ropePath}
+            stroke="#FAF8F4"
+            strokeWidth="2.1"
+            strokeDasharray="3.2 4.4"
+            strokeLinecap="round"
+            opacity="0.95"
+          />
+          {/* Braided recessed twist creases */}
+          <path
+            d={ropePath}
+            stroke="#877D73"
             strokeWidth="1.5"
-          />
-
-          {/* Main braided rope */}
-          <path
-            d={`M 22 6 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${beadX.toFixed(1)} ${beadY.toFixed(1)}`}
-            stroke={isDark ? "#D8E4DD" : "#183B3A"}
-            strokeWidth="2.4"
+            strokeDasharray="2 5.6"
+            strokeDashoffset="2.4"
             strokeLinecap="round"
-          />
-          {/* Subtle twisted twine texture along cord */}
-          <path
-            d={`M 22 6 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${beadX.toFixed(1)} ${beadY.toFixed(1)}`}
-            stroke={isDark ? "#112221" : "#D5A64D"}
-            strokeWidth="1.15"
-            strokeDasharray="2.5 3.5"
-            strokeLinecap="round"
-            opacity="0.72"
+            opacity="0.58"
           />
 
-          {/* Pull progress ring around finial while dragging */}
-          {isDragging && (
-            <circle
-              cx={beadX}
-              cy={beadY + 11}
-              r={13 + pullProgress * 3}
-              stroke={thresholdCrossed ? "#9AA985" : "#D5A64D"}
-              strokeWidth="1.25"
-              strokeDasharray="3 2.5"
-              opacity={0.35 + pullProgress * 0.55}
-            />
-          )}
-
-          {/* Brass / Wood Turned Pull Finial */}
-          <g transform={`translate(${beadX.toFixed(1)}, ${beadY.toFixed(1)})`}>
-            {/* Top collar */}
+          {/* Pull Finial Handle */}
+          <g
+            transform={`translate(${knobX.toFixed(1)}, ${knobY.toFixed(1)})`}
+            filter={`url(#${dropShadowId})`}
+          >
+            {/* Brass crimp collar connecting cord to walnut handle */}
             <rect
-              x="-3.5"
-              y="-1"
-              width="7"
-              height="4"
-              rx="1.5"
-              fill={isDark ? "#DDB25F" : "#D5A64D"}
-              stroke={isDark ? "#0F1F1E" : "#183B3A"}
-              strokeWidth="1"
+              x="-5"
+              y="-3"
+              width="10"
+              height="6.5"
+              rx="2"
+              fill={`url(#${ferruleGradId})`}
             />
-            {/* Teardrop turned wood/brass body */}
+
+            {/* Turned Wooden Acorn / Teardrop Body */}
             <path
-              d="M 0 3 C 6.2 5.2 7.2 12.6 5.2 17.8 C 3.9 21 1.8 22.8 0 22.8 C -1.8 22.8 -3.9 21 -5.2 17.8 C -7.2 12.6 -6.2 5.2 0 3 Z"
-              fill={isDark ? "#D5A64D" : "#183B3A"}
-              stroke={isDark ? "#FAF4EA" : "#CC735B"}
-              strokeWidth="1.3"
-              className="transition-colors duration-300"
+              d="M 0 3.2 C 8.4 6.4 10.6 18.2 7.6 26.8 C 5.8 31.8 2.8 34.4 0 34.4 C -2.8 34.4 -5.8 31.8 -7.6 26.8 C -10.6 18.2 -8.4 6.4 0 3.2 Z"
+              fill={`url(#${woodGradId})`}
             />
-            {/* Inner theme jewel indicator: Moon in dark mode, Sun in light mode */}
-            {isDark ? (
-              <path
-                d="M 1.2 9.4 A 3.4 3.4 0 1 0 3.2 15.2 A 2.6 2.6 0 1 1 1.2 9.4 Z"
-                fill="#0F1F1E"
-              />
-            ) : (
-              <circle
-                cx="0"
-                cy="12.6"
-                r="2.9"
-                fill="#F1E7D8"
-                stroke="#D5A64D"
-                strokeWidth="1.2"
-              />
-            )}
-            {/* Bottom brass tip */}
-            <circle
-              cx="0"
-              cy="24.2"
-              r="1.9"
-              fill={isDark ? "#EC9C85" : "#CC735B"}
+
+            {/* Subtle Turned Lathe Grooves */}
+            <path
+              d="M -6.2 10.5 Q 0 12 6.2 10.5"
+              stroke="rgba(255,235,215,0.22)"
+              strokeWidth="0.9"
+              fill="none"
             />
+            <path
+              d="M -7.6 24 Q 0 25.8 7.6 24"
+              stroke="rgba(20,10,4,0.34)"
+              strokeWidth="0.9"
+              fill="none"
+            />
+
+            {/* Specular highlight cheek */}
+            <ellipse
+              cx="-3.4"
+              cy="17"
+              rx="1.9"
+              ry="6.8"
+              transform="rotate(-8 -3.4 17)"
+              fill="rgba(255,244,230,0.24)"
+            />
+
+            {/* Bottom Walnut / Brass Stud End */}
+            <circle cx="0" cy="35.6" r="2.1" fill={`url(#${ferruleGradId})`} />
           </g>
         </svg>
 
-        {/* Visible keyboard focus halo positioned directly on finial */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 h-9 w-7 rounded-full ring-0 transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent-coral)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--surface-page)]"
-          style={{ top: `${beadY}px` }}
-        />
-      </button>
+        {/* Precision Hit Button Tracking Knob Position (keeps upper Navbar links completely unobstructed) */}
+        <button
+          type="button"
+          data-testid="theme-cord"
+          role="switch"
+          aria-checked={isDark}
+          aria-label={
+            isDark
+              ? "Theme pull rope. Currently dark mode. Pull down or press Enter to switch to light mode."
+              : "Theme pull rope. Currently light mode. Pull down or press Enter to switch to dark mode."
+          }
+          title="Pull rope or click to switch theme"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={(e) => finishDrag(e, false)}
+          onPointerCancel={(e) => finishDrag(e, true)}
+          onKeyDown={handleKeyDown}
+          className={`pointer-events-auto absolute h-16 w-14 -translate-x-1/2 -translate-y-1/2 touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-coral)] ${
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
+          style={{
+            left: `${knobX.toFixed(1)}px`,
+            top: `${Math.round(knobY + 18)}px`,
+            WebkitTapHighlightColor: "transparent",
+          }}
+        >
+          <span className="sr-only">Toggle color theme</span>
+        </button>
+      </div>
     </div>
   );
 }

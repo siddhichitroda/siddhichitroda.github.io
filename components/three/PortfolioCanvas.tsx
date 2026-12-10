@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Eye, RotateCcw } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Eye, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import {
@@ -116,7 +116,8 @@ interface PortfolioCanvasProps {
 }
 
 /**
- * Viewport-gated architectural 3D gallery shell with smooth pass-through doorway transitions.
+ * Viewport-gated architectural 3D gallery stage with integrated floating pre-entry hover preview
+ * and smooth doorway walk-through navigation.
  */
 export function PortfolioCanvas({
   hoveredDoor,
@@ -201,11 +202,14 @@ export function PortfolioCanvas({
       : tier !== "mobile";
 
   const canRenderWebGL = webglSupported && preferWebGL && hasApproached;
+  const hoveredMeta = DOMAIN_DOORS.find((d) => d.id === hoveredDoor);
   const activeMeta = DOMAIN_DOORS.find(
     (d) => d.id === (enteringDoor ?? hoveredDoor)
   );
+  // Position pre-entry info on opposite horizontal half from hovered door so hovered doorway remains unobstructed
+  const alignPreviewRight =
+    hoveredDoor === "build-lab" || hoveredDoor === "ai-lab";
 
-  // Fallback completion timer when running CSS-3D fallback mode instead of WebGL
   useEffect(() => {
     if (!enteringDoor || canRenderWebGL) return;
     const timer = window.setTimeout(
@@ -237,7 +241,7 @@ export function PortfolioCanvas({
       ref={containerRef}
       data-testid="architectural-world-stage"
       aria-label="Interactive 3D architectural hallway featuring four domain doors"
-      className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-paper)] shadow-[0_28px_60px_-28px_rgba(24,59,58,0.28)] dark:shadow-[0_32px_68px_-24px_rgba(0,0,0,0.65)] transition-colors duration-300"
+      className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-paper)] shadow-[0_28px_60px_-28px_rgba(26,24,24,0.28)] dark:shadow-[0_32px_68px_-24px_rgba(0,0,0,0.7)] transition-colors duration-300"
     >
       {/* Top Gallery Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-paper)] px-4 sm:px-6 py-3">
@@ -254,7 +258,7 @@ export function PortfolioCanvas({
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
             {canRenderWebGL
-              ? "Hover or Click Any Arch to Enter"
+              ? "Hover Any Arch to Preview · Click to Enter"
               : "Tap Any Arch to Enter"}
           </span>
 
@@ -309,6 +313,54 @@ export function PortfolioCanvas({
                 onContextLost={() => setContextLost(true)}
               />
             </CanvasErrorBoundary>
+
+            {/* Integrated Floating Pre-Entry Hover Preview Overlay (sits opposite hovered doorway) */}
+            {hoveredMeta && !enteringDoor && (
+              <div
+                data-testid="door-hover-preview"
+                aria-hidden="true"
+                className={`pointer-events-none hidden md:block absolute top-1/2 -translate-y-1/2 z-10 w-[340px] lg:w-[390px] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-paper)]/92 p-6 shadow-2xl backdrop-blur-md transition-all duration-200 ${
+                  alignPreviewRight ? "right-8 lg:right-12" : "left-8 lg:left-12"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--accent-coral-ink)]">
+                    DOOR {hoveredMeta.number} · {hoveredMeta.accentLabel}
+                  </span>
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: hoveredMeta.accentHex }}
+                  />
+                </div>
+
+                <h3 className="mt-2 font-[family-name:var(--font-manrope)] text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
+                  {hoveredMeta.title}
+                </h3>
+                <p className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--accent-coral-ink)]">
+                  {hoveredMeta.tagline}
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-[var(--border-hairline)] pt-3.5">
+                  {hoveredMeta.items.slice(0, 5).map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]"
+                    >
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--accent-coral-ink)]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+                  <span>Click door to enter</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           fallbackNode
@@ -321,12 +373,12 @@ export function PortfolioCanvas({
             fadingOut ? "opacity-100" : "opacity-0"
           }`}
           style={{
-            backgroundColor: isDark ? "#0F1F1E" : "#F1E7D8",
+            backgroundColor: isDark ? "#1A1818" : "#E8E4E0",
           }}
         />
       </div>
 
-      {/* Integrated Architectural Door Threshold Directory Bar (sits cleanly beneath canvas without covering doors) */}
+      {/* Integrated Architectural Door Threshold Directory Bar (keyboard & touch accessible) */}
       <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-paper)] px-3 sm:px-6 py-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {DOMAIN_DOORS.map((door) => {
@@ -343,8 +395,8 @@ export function PortfolioCanvas({
                 data-testid={`door-plaque-${door.id}`}
                 className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all duration-200 cursor-pointer disabled:cursor-wait ${
                   isHighlighted
-                    ? "border-[var(--accent-marigold)] bg-[var(--ink-primary)] text-[var(--surface-page)] shadow-sm"
-                    : "border-[var(--border-hairline)] bg-[var(--surface-page)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-coral)]"
+                    ? "border-[var(--accent-coral)] bg-[var(--btn-bg)] text-[var(--btn-fg)] shadow-sm"
+                    : "border-[var(--border-hairline)] bg-[var(--surface-page)]/75 text-[var(--ink-primary)] hover:border-[var(--accent-coral)]"
                 }`}
               >
                 <div className="min-w-0">
@@ -371,26 +423,26 @@ export function PortfolioCanvas({
           })}
         </div>
 
-        {/* Live Hallway Status Prompt */}
+        {/* Live Hallway Status Bar */}
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]/70">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className="h-2 w-2 rounded-full shrink-0"
               style={{
-                backgroundColor: activeMeta?.accentHex ?? "#183B3A",
+                backgroundColor: activeMeta?.accentHex ?? "#22304A",
               }}
               aria-hidden="true"
             />
             <p className="font-mono text-[11px] text-[var(--ink-primary)] truncate">
               {enteringDoor && activeMeta
-                ? `Opening Door ${activeMeta.number} · Entering ${activeMeta.title}...`
+                ? `Opening Door ${activeMeta.number} · Walking into ${activeMeta.title}...`
                 : activeMeta
                 ? `Door ${activeMeta.number} · ${activeMeta.title} — ${activeMeta.tagline}`
-                : "Hover any doorway to peek inside its 3D studio, click to enter"}
+                : "Hover any doorway to peek inside its space, click to enter"}
             </p>
           </div>
           <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--accent-coral-ink)] shrink-0">
-            {activeMeta ? activeMeta.architecturalCue : "Four Dedicated Spaces"}
+            {activeMeta ? "Click Door to Enter" : "Four Dedicated Studios"}
           </span>
         </div>
       </div>

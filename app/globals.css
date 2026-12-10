@@ -3,76 +3,101 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Configurable Blazer Hover Color */
-  --suit-hover-color: #70263D;
+  /* Reference-Matched Warm Gallery Stone & Espresso Ink Palette (Light Mode) */
+  --surface-page: #E8E4E0;
+  --surface-paper: #F0ECE9;
+  --surface-muted: #DED8D4;
+  --surface-recessed: #D3CBC8;
+  --surface-story: #F4F1EE;
+  --surface-hero: #E8E4E0;
+  --surface-hero-elevated: #F0ECE9;
+  --hero-gradient: radial-gradient(120% 90% at 62% 30%, #EEEAE6 0%, #E8E4E0 48%, #D8CDCA 100%);
+  --hero-vignette: linear-gradient(to bottom, rgba(240, 236, 232, 0.35), transparent, rgba(240, 236, 232, 0.35));
 
-  /* Core Signature Palette — Warm Oat & Deep Forest Teal */
-  --warm-oat: #F1E7D8;
-  --forest-teal: #183B3A;
-  --forest-teal-deep: #112A29;
-  --dark-ink: #26312D;
+  --ink-primary: #1A1818;
+  --ink-secondary: #6B5C5C;
+  --ink-muted: #857878;
+  --ink-subtle: #B5A8A8;
 
-  --accent-coral: #CC735B;
-  --accent-coral-ink: #A34D37;
-  --accent-sage: #9AA985;
-  --accent-olive: #4F685B;
-  --accent-marigold: #D5A64D;
-  --accent-marigold-ink: #8E6518;
-  --accent-rose: #D9A59B;
+  --border-hairline: #D5CDCA;
+  --border-strong: rgba(196, 176, 176, 0.65);
 
-  /* Semantic Surface & Typography Tokens (Light Theme) */
-  --surface-page: #F1E7D8;
-  --surface-paper: #FAF4EA;
-  --surface-muted: #E8DAC6;
-  --surface-recessed: #E3D3BE;
-  --surface-hero: #F1E7D8;
-  --surface-hero-elevated: #FAF4EA;
+  --accent-coral: #6B4F4F;
+  --accent-coral-ink: #6B4F4F;
+  --accent-terracotta: #A4552C;
+  --accent-terracotta-ink: #6B4F4F;
+  --accent-sage: #7A8670;
+  --accent-olive: #5D6A54;
+  --accent-marigold: #B89364;
+  --accent-marigold-ink: #6B4F4F;
+  --accent-rose: #C4B0B0;
 
-  --ink-primary: #183B3A;
-  --ink-secondary: #26312D;
-  --ink-muted: #4C5D56;
+  /* CTA Pill & Chip Surfaces */
+  --btn-bg: #1A1818;
+  --btn-fg: #E8E4E0;
+  --chip-bg: rgba(242, 238, 235, 0.65);
+  --chip-line: rgba(196, 176, 176, 0.45);
 
-  --border-hairline: #D8C7B1;
-  --border-strong: #B6A188;
-
-  /* Backwards-compatible accent aliases */
-  --accent-terracotta: #CC735B;
-  --accent-terracotta-ink: #A34D37;
+  /* Architectural Gallery & Doors Materials */
+  --wall-hi: #E4DFDB;
+  --wall-lo: #DAD4CF;
+  --casing: #F2EFEC;
+  --baseboard: #EAE6E2;
+  --room-bg: #FBFAF8;
+  --door-build: #22304A;
+  --door-ai: #4A3540;
+  --door-exp: #7A8670;
+  --door-creative: #A4552C;
+  --cord-shadow: rgba(26, 24, 24, 0.22);
 }
 
 .dark {
-  /* Complementary Dark Theme — Deep Forest & Warm Charcoal Surfaces */
-  --suit-hover-color: #70263D;
+  /* Reference-Matched Obsidian Umber & Warm Stone Palette (Dark Mode) */
+  --surface-page: #1A1818;
+  --surface-paper: #221F1F;
+  --surface-muted: #252121;
+  --surface-recessed: #302A2A;
+  --surface-story: #171515;
+  --surface-hero: #1A1818;
+  --surface-hero-elevated: #252121;
+  --hero-gradient: radial-gradient(120% 90% at 62% 30%, #2A2525 0%, #1F1C1C 48%, #141212 100%);
+  --hero-vignette: linear-gradient(to bottom, rgba(0, 0, 0, 0.22), transparent, rgba(0, 0, 0, 0.22));
 
-  --warm-oat: #F1E7D8;
-  --forest-teal: #D8E4DD;
-  --forest-teal-deep: #0E1F1E;
-  --dark-ink: #1C2725;
+  --ink-primary: #E8E4E0;
+  --ink-secondary: #C4B0B0;
+  --ink-muted: #9E9090;
+  --ink-subtle: #857878;
 
-  --accent-coral: #DC8269;
-  --accent-coral-ink: #EC9C85;
-  --accent-sage: #9AA985;
-  --accent-olive: #AEC09A;
-  --accent-marigold: #DDB25F;
-  --accent-marigold-ink: #E6C174;
-  --accent-rose: #D9A59B;
+  --border-hairline: rgba(196, 176, 176, 0.16);
+  --border-strong: rgba(196, 176, 176, 0.30);
 
-  --surface-page: #112221;
-  --surface-paper: #172B2A;
-  --surface-muted: #1D3432;
-  --surface-recessed: #132524;
-  --surface-hero: #0F1F1E;
-  --surface-hero-elevated: #172B2A;
+  --accent-coral: #C4B0B0;
+  --accent-coral-ink: #D9C6C6;
+  --accent-terracotta: #C27147;
+  --accent-terracotta-ink: #D9C6C6;
+  --accent-sage: #7A8670;
+  --accent-olive: #A6B29C;
+  --accent-marigold: #D4B483;
+  --accent-marigold-ink: #D9C6C6;
+  --accent-rose: #C4B0B0;
 
-  --ink-primary: #F1E7D8;
-  --ink-secondary: #D9D2C5;
-  --ink-muted: #9EB0A8;
+  /* CTA Pill & Chip Surfaces */
+  --btn-bg: #E8E4E0;
+  --btn-fg: #1A1818;
+  --chip-bg: rgba(196, 176, 176, 0.08);
+  --chip-line: rgba(196, 176, 176, 0.18);
 
-  --border-hairline: #284240;
-  --border-strong: #3A5D5A;
-
-  --accent-terracotta: #DC8269;
-  --accent-terracotta-ink: #EC9C85;
+  /* Architectural Gallery & Doors Materials */
+  --wall-hi: #262222;
+  --wall-lo: #1F1C1C;
+  --casing: #3A3434;
+  --baseboard: #2F2A2A;
+  --room-bg: #050505;
+  --door-build: #1C2840;
+  --door-ai: #3F2D37;
+  --door-exp: #66705D;
+  --door-creative: #8C4826;
+  --cord-shadow: rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
@@ -85,6 +110,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  background-color: #1A1818;
 }
 
 @keyframes ambientFloatY {
@@ -196,21 +222,6 @@ html {
   animation: ambientParticleTravel 9.5s linear infinite;
 }
 
-@keyframes themeCordSway {
-  0%,
-  100% {
-    transform: rotate(-1.1deg);
-  }
-  50% {
-    transform: rotate(1.1deg);
-  }
-}
-
-.theme-cord-idle {
-  transform-origin: 50% 0%;
-  animation: themeCordSway 5.6s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -231,8 +242,7 @@ html {
   .ambient-glow-breathe,
   .ambient-slow-spin,
   .ambient-slow-spin-reverse,
-  .ambient-particle,
-  .theme-cord-idle {
+  .ambient-particle {
     animation: none !important;
   }
 
@@ -245,18 +255,18 @@ body {
   background-color: var(--surface-page);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.35s ease, color 0.35s ease;
   overflow-x: hidden;
 }
 
 ::selection {
-  background-color: #183B3A;
-  color: #F1E7D8;
+  background-color: #1A1818;
+  color: #E8E4E0;
 }
 
 .dark ::selection {
-  background-color: #CC735B;
-  color: #112221;
+  background-color: #C4B0B0;
+  color: #1A1818;
 }
 
 a:focus-visible,

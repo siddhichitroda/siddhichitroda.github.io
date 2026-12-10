@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { portfolioData } from "@/data/portfolio";
 import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
@@ -8,6 +10,8 @@ import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 const emptySubscribe = () => () => {};
 
 export function Footer() {
+  const pathname = usePathname();
+  const isHome = pathname === "/" || pathname === "";
   const { person, navItems, footer } = portfolioData;
   const currentYear = useSyncExternalStore(
     emptySubscribe,
@@ -20,17 +24,17 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#183B3A] dark:bg-[#0C1918] text-[#F1E7D8] border-t border-[#285452]">
+    <footer className="bg-[#1A1818] dark:bg-[#0F0E0E] text-[#E8E4E0] border-t border-[#302A2A] dark:border-[#E8E4E0]/10">
       <div className="mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8 py-14 sm:py-16">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-12 border-b border-[#2B5957]">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-12 border-b border-[#302A2A]">
           <div>
-            <p className="font-[family-name:var(--font-manrope)] text-sm font-bold tracking-[0.16em] uppercase text-[#FAF4EA]">
+            <p className="font-[family-name:var(--font-manrope)] text-sm font-bold tracking-[0.16em] uppercase text-[#E8E4E0]">
               {person.brandName}
             </p>
-            <p className="mt-3 font-[family-name:var(--font-dm-serif)] italic text-lg text-[#D9D2C5]">
+            <p className="mt-3 font-[family-name:var(--font-dm-serif)] italic text-lg text-[#C4B0B0]">
               &ldquo;{footer.tagline}&rdquo;
             </p>
-            <p className="mt-2 font-mono text-[11px] tracking-[0.12em] uppercase text-[#9EB0A8]">
+            <p className="mt-2 font-mono text-[11px] tracking-[0.12em] uppercase text-[#9E9090]">
               {person.location}
             </p>
           </div>
@@ -40,13 +44,14 @@ export function Footer() {
             className="flex flex-wrap gap-x-7 gap-y-3"
           >
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={item.href}
-                className="text-sm text-[#D9D2C5] hover:text-[#FAF4EA] transition-colors"
+                href={isHome ? item.href : `/${item.href}`}
+                prefetch={false}
+                className="text-sm text-[#C4B0B0] hover:text-[#E8E4E0] transition-colors"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -56,7 +61,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Siddhi Chitroda LinkedIn profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#316360] bg-[#122D2C] text-[#F1E7D8] hover:border-[#D5A64D] hover:text-[#D5A64D] transition-colors"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C4B0B0]/25 bg-[#252121] text-[#E8E4E0] hover:border-[#C4B0B0] hover:text-[#F0ECE9] transition-colors"
             >
               <LinkedInIcon className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -65,7 +70,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Siddhi Chitroda GitHub profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#316360] bg-[#122D2C] text-[#F1E7D8] hover:border-[#D5A64D] hover:text-[#D5A64D] transition-colors"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C4B0B0]/25 bg-[#252121] text-[#E8E4E0] hover:border-[#C4B0B0] hover:text-[#F0ECE9] transition-colors"
             >
               <GitHubIcon className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -73,14 +78,14 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="font-mono text-xs text-[#C7D4CE]">
+          <p className="font-mono text-xs text-[#9E9090]">
             © {currentYear} {person.name}. All rights reserved.
           </p>
 
           <button
             type="button"
             onClick={scrollToTop}
-            className="group inline-flex items-center gap-2 font-mono text-xs tracking-[0.1em] uppercase text-[#F1E7D8] hover:text-[#CC735B] transition-colors cursor-pointer"
+            className="group inline-flex items-center gap-2 font-mono text-xs tracking-[0.1em] uppercase text-[#E8E4E0] hover:text-[#C4B0B0] transition-colors cursor-pointer"
           >
             <span>Back to top</span>
             <ArrowUp

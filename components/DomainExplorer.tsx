@@ -116,7 +116,7 @@ export function DomainExplorer() {
                     data-testid={`nav-door-${door.id}`}
                     className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition-all duration-200 cursor-pointer disabled:cursor-wait ${
                       isActive
-                        ? "border-[var(--accent-coral)] bg-[var(--ink-primary)] text-[var(--surface-page)] shadow-sm"
+                        ? "border-[var(--accent-coral)] bg-[var(--btn-bg)] text-[var(--btn-fg)] shadow-sm"
                         : "border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-primary)] hover:border-[var(--accent-coral)] hover:bg-[var(--surface-muted)]"
                     }`}
                   >

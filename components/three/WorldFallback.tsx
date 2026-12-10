@@ -20,8 +20,7 @@ const roomSilhouettes = {
 } as const;
 
 /**
- * Architectural CSS-3D hallway with four arched interactive domain doors.
- * Used cleanly on phones, during WebGL hydration, or when WebGL 2D/Lite mode is selected.
+ * Architectural CSS-3D hallway matching the reference arched reeded doors & brass hardware.
  */
 export function WorldFallback({
   isDark,
@@ -36,16 +35,17 @@ export function WorldFallback({
       data-testid="world-scene-fallback"
       className={`relative w-full overflow-hidden border-y transition-colors duration-300 px-4 py-7 sm:px-8 sm:py-10 ${
         isDark
-          ? "border-[#284240] bg-[#132524]"
-          : "border-[#D8C7B1] bg-[#E8DAC6]/80"
+          ? "border-[#C4B0B0]/16 bg-[#221F1F]"
+          : "border-[#D5CDCA] bg-[#E4DFDB]"
       }`}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-25"
+        className="pointer-events-none absolute inset-0 opacity-35"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at 50% 0%, rgba(213, 166, 77, 0.22), transparent 62%)",
+          backgroundImage: isDark
+            ? "radial-gradient(circle at 50% 0%, rgba(196, 176, 176, 0.14), transparent 60%)"
+            : "radial-gradient(circle at 50% 0%, rgba(255, 250, 242, 0.7), transparent 62%)",
         }}
       />
 
@@ -87,12 +87,12 @@ export function WorldFallback({
                   isEntering ? "scale-[1.06] z-20" : ""
                 }`}
               >
-                {/* Arched Stone Archway Frame + Lit Interior Room Depth */}
+                {/* Arched Plaster Archway Casing + Lit Interior Room Depth */}
                 <div
-                  className={`relative w-full aspect-[4/7] rounded-t-full border-[6px] p-1.5 shadow-md transition-colors overflow-hidden ${
+                  className={`relative w-full aspect-[4/7] rounded-t-full border-[6px] p-1 shadow-md transition-colors overflow-hidden ${
                     isDark
-                      ? "border-[#2F4E4B] bg-[#0B1716]"
-                      : "border-[#FAF4EA] bg-[#DFCBB0]"
+                      ? "border-[#3A3434] bg-[#050505]"
+                      : "border-[#F2EFEC] bg-[#FBFAF8]"
                   }`}
                 >
                   {/* Warm Lit Interior Studio Miniature behind Swinging Door */}
@@ -100,9 +100,9 @@ export function WorldFallback({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-1.5 rounded-t-full flex flex-col items-center justify-center gap-2 transition-opacity duration-300"
                     style={{
-                      background: `radial-gradient(circle at 60% 42%, ${door.accentHex}44, ${
-                        isDark ? "#0D1A19" : "#FAF4EA"
-                      } 85%)`,
+                      background: `radial-gradient(circle at 60% 42%, ${door.accentHex}38, ${
+                        isDark ? "#050505" : "#FBFAF8"
+                      } 86%)`,
                     }}
                   >
                     <div
@@ -116,38 +116,45 @@ export function WorldFallback({
                     </span>
                   </div>
 
-                  {/* Hinged Door Leaf Swinging Open */}
+                  {/* Hinged Reeded Wood Door Leaf */}
                   <div
-                    className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-t-full px-3 pt-6 pb-5 text-[#FAF4EA] shadow-lg transition-transform duration-500 ease-out origin-left"
+                    className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-t-full px-3 pt-7 pb-5 text-[#F0ECE9] shadow-lg transition-transform duration-500 ease-out origin-left"
                     style={{
                       backgroundColor: door.accentHex,
                       backgroundImage:
-                        "repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 10px)",
+                        "repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 8px)",
                       transform: isEntering
                         ? "rotateY(-68deg)"
                         : isAjar
-                        ? "rotateY(-24deg)"
+                        ? "rotateY(-22deg)"
                         : "rotateY(0deg)",
                     }}
                   >
-                    <div className="w-full text-center">
-                      <span className="inline-block rounded-xs border border-[#FAF4EA]/35 bg-black/20 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase">
+                    {/* Brass Riveted Nameplate */}
+                    <div
+                      className="w-[88%] rounded-[3px] border border-[#DFC79A]/60 px-2 py-1.5 text-center shadow-sm"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #E2CA96 0%, #BD9B5C 55%, #8E6E37 100%)",
+                      }}
+                    >
+                      <span className="block font-mono text-[8px] font-bold tracking-[0.14em] uppercase text-[#1A1818]/75">
                         DOOR {door.number}
                       </span>
-                      <p className="mt-2 font-[family-name:var(--font-manrope)] text-xs sm:text-sm font-bold leading-tight text-[#FAF4EA]">
+                      <p className="font-[family-name:var(--font-manrope)] text-[11px] sm:text-xs font-bold leading-tight text-[#1A1818]">
                         {door.title}
                       </p>
                     </div>
 
-                    {/* Hinges + Handle */}
+                    {/* Brass Rose + Lever + Keyhole */}
                     <div className="flex w-full items-center justify-end pr-1.5">
-                      <div className="flex flex-col items-end gap-1 rounded-xs border border-[#D5A64D]/60 bg-[#D5A64D]/25 px-1.5 py-2">
-                        <span className="h-1.5 w-6 rounded-full bg-[#E5BE6E] shadow-xs transition-transform duration-200 group-hover:-rotate-12" />
-                        <span className="h-2 w-1 rounded-full bg-[#181F1D]" />
+                      <div className="flex flex-col items-end gap-1.5">
+                        <span className="inline-flex h-2 w-7 items-center rounded-full bg-gradient-to-r from-[#E4CC97] to-[#A68449] shadow-xs transition-transform duration-200 group-hover:-rotate-12" />
+                        <span className="mr-1 h-2.5 w-1.5 rounded-full bg-[#C7A667] shadow-2xs" />
                       </div>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.1em] uppercase opacity-90">
+                    <span className="inline-flex items-center gap-1 font-mono text-[9px] tracking-[0.1em] uppercase text-[#F0ECE9]/90">
                       <DoorOpen className="h-3 w-3" aria-hidden="true" />
                       <span>{isEntering ? "Opening" : "Enter"}</span>
                     </span>
@@ -155,7 +162,7 @@ export function WorldFallback({
                 </div>
 
                 <span className="mt-2.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
-                  {door.accentLabel}
+                  {door.tagline}
                 </span>
               </button>
             );

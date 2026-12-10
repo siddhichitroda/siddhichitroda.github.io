@@ -1,15 +1,44 @@
 "use client";
 
-import { BookOpen, Briefcase, GraduationCap, MapPin } from "lucide-react";
+import {
+  BookOpen,
+  Briefcase,
+  GraduationCap,
+  History,
+  MapPin,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { portfolioData } from "@/data/portfolio";
 import { AmbientBackground } from "./AmbientBackground";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
 
+const MILESTONE_YEARS = ["2023", "2025", "2026", "2026"] as const;
+
+function RollingDigit({ digit }: { digit: string }) {
+  const num = Number.isNaN(Number(digit)) ? 0 : Number(digit);
+  return (
+    <span className="relative inline-block h-[1.05em] w-[0.64em] overflow-hidden align-top">
+      <span
+        className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{ transform: `translateY(-${num * 10}%)` }}
+      >
+        {Array.from({ length: 10 }).map((_, d) => (
+          <span
+            key={d}
+            className="flex h-[1.05em] items-center justify-center leading-none"
+          >
+            {d}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /**
- * Interactive chronological & thematic personal journey showcasing Siddhi's real education,
- * Creo Elements LLP internship, project builds, and ongoing explorations.
+ * Interactive Story timeline featuring a sticky rolling 4-digit year odometer,
+ * milestone step controls, progress rail, and Siddhi's real academic & internship record.
  */
 export function PersonalStory() {
   const { personalStory, education } = portfolioData;
@@ -39,6 +68,9 @@ export function PersonalStory() {
 
   const activeMilestone =
     personalStory.milestones[activeIndex] ?? personalStory.milestones[0];
+  const displayYear = MILESTONE_YEARS[activeIndex] ?? "2026";
+  const totalMilestones = personalStory.milestones.length;
+  const progressPercent = ((activeIndex + 1) / totalMilestones) * 100;
 
   const handleJump = (index: number, milestoneId: string) => {
     setActiveIndex(index);
@@ -49,17 +81,18 @@ export function PersonalStory() {
   return (
     <section
       id="story"
-      className="relative overflow-x-clip bg-[var(--surface-paper)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
+      className="relative overflow-x-clip bg-[var(--surface-story)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
     >
       <AmbientBackground variant="experience" />
-      {/* Preserve direct #experience, #about, and #education anchor compatibility */}
+
+      {/* Direct #experience, #about, and #education anchor compatibility */}
       <span id="about" className="sr-only" />
       <span id="experience" className="sr-only" />
       <span id="education" className="sr-only" />
 
       <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Sticky Chapter Counter & Academic Credential Panel */}
+          {/* Sticky Rolling Year Odometer & Academic Record */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
             <Reveal>
               <SectionHeader
@@ -70,38 +103,61 @@ export function PersonalStory() {
               />
             </Reveal>
 
-            {/* Interactive Timeline Chapter Monitor */}
-            <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-page)] p-5 sm:p-6 shadow-sm">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-hairline)]">
+            {/* Reference-Inspired Rolling Year & Timeline Progress Monitor */}
+            <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-paper)] p-5 sm:p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
                 <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                  Active Chapter
+                  Chronicle Odometer
                 </span>
-                <span className="font-mono text-xs font-semibold text-[var(--accent-coral-ink)]">
-                  {activeMilestone.index} /{" "}
-                  {String(personalStory.milestones.length).padStart(2, "0")}
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent-coral-ink)]">
+                  <History
+                    className="h-3.5 w-3.5 transition-transform duration-700"
+                    style={{ transform: `rotate(${-activeIndex * 110}deg)` }}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {activeMilestone.index} /{" "}
+                    {String(totalMilestones).padStart(2, "0")}
+                  </span>
                 </span>
               </div>
 
-              <p className="font-[family-name:var(--font-dm-serif)] text-2xl sm:text-3xl text-[var(--ink-primary)]">
+              {/* Rolling 4-Digit Year Wheels */}
+              <div
+                aria-label={`Timeline year ${displayYear}`}
+                className="mt-4 font-[family-name:var(--font-manrope)] text-5xl sm:text-[3.5rem] font-bold tracking-[-0.04em] text-[var(--ink-primary)] tabular-nums"
+              >
+                {displayYear.split("").map((digit, i) => (
+                  <RollingDigit key={i} digit={digit} />
+                ))}
+              </div>
+
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.08em] text-[var(--accent-coral-ink)]">
                 {activeMilestone.period}
               </p>
-              <p className="mt-1 text-sm font-medium text-[var(--accent-olive)]">
+              <p className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
                 {activeMilestone.title}
               </p>
 
-              {/* Quick Chapter Step Buttons */}
-              <div className="mt-5 grid grid-cols-4 gap-2">
+              {/* Progress Bar */}
+              <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                <div
+                  className="h-full rounded-full bg-[var(--accent-coral)] transition-[width] duration-500 ease-out"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              {/* Chapter Quick Jump Pills */}
+              <div className="mt-4 grid grid-cols-4 gap-2">
                 {personalStory.milestones.map((m, idx) => (
                   <button
                     key={m.index}
                     type="button"
-                    onClick={() =>
-                      handleJump(idx, `story-milestone-${m.index}`)
-                    }
+                    onClick={() => handleJump(idx, `story-milestone-${m.index}`)}
                     className={`rounded-lg border py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
                       idx === activeIndex
-                        ? "border-[var(--accent-coral)] bg-[var(--ink-primary)] text-[var(--surface-page)]"
-                        : "border-[var(--border-hairline)] bg-[var(--surface-paper)] text-[var(--ink-muted)] hover:border-[var(--accent-coral)] hover:text-[var(--ink-primary)]"
+                        ? "border-[var(--accent-coral)] bg-[var(--btn-bg)] text-[var(--btn-fg)]"
+                        : "border-[var(--border-hairline)] bg-[var(--surface-page)] text-[var(--ink-muted)] hover:border-[var(--accent-coral)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     {m.index}
@@ -110,8 +166,8 @@ export function PersonalStory() {
               </div>
             </div>
 
-            {/* Verified Academic Dossier Summary */}
-            <div className="rounded-2xl border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-olive)] bg-[var(--surface-page)] p-5">
+            {/* Verified Academic Credentials Panel */}
+            <div className="rounded-2xl border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-sage)] bg-[var(--surface-paper)] p-5 shadow-xs">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--accent-olive)]">
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -153,22 +209,22 @@ export function PersonalStory() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={`relative rounded-2xl border p-6 sm:p-7 transition-all duration-300 ${
                       isCurrent
-                        ? "border-[var(--accent-coral)] bg-[var(--surface-page)] shadow-[0_18px_38px_-22px_rgba(24,59,58,0.24)]"
-                        : "border-[var(--border-hairline)] bg-[var(--surface-page)]/85 hover:border-[var(--border-strong)]"
+                        ? "border-[var(--accent-coral)] bg-[var(--surface-paper)] shadow-[0_18px_38px_-22px_rgba(26,24,24,0.22)]"
+                        : "border-[var(--border-hairline)] bg-[var(--surface-paper)]/85 hover:border-[var(--border-strong)]"
                     }`}
                   >
-                    {/* Timeline Node Dot */}
+                    {/* Rail Indicator Node */}
                     <span
                       aria-hidden="true"
                       className={`absolute -left-[33px] sm:-left-[45px] top-7 h-4 w-4 rounded-full border-2 transition-colors ${
                         isCurrent
-                          ? "border-[var(--accent-coral)] bg-[var(--accent-coral)]"
+                          ? "border-[var(--accent-sage)] bg-[var(--accent-sage)]"
                           : "border-[var(--border-strong)] bg-[var(--surface-paper)]"
                       }`}
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-hairline)]">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-paper)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--accent-coral-ink)]">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--accent-coral-ink)]">
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{milestone.category}</span>
                       </span>

@@ -13,7 +13,7 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:border focus:border-[#CC735B] focus:bg-[#183B3A] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#F1E7D8]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:border focus:border-[#C4B0B0] focus:bg-[#1A1818] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-[#E8E4E0]"
       >
         Skip to main content
       </a>

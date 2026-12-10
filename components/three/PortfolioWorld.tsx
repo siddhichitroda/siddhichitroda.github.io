@@ -28,8 +28,8 @@ const DOOR_POSITIONS_X: Record<DomainDoorId, number> = {
 };
 
 /**
- * Architectural gallery corridor housing four themed 3D doorways with real interior rooms
- * and an animated camera fly-through sequence upon entering a door.
+ * Architectural gallery corridor matched to warm gallery plaster / obsidian umber tones
+ * with arched portals opening into real 3D studio interiors and walk-through camera transitions.
  */
 export function PortfolioWorld({
   isDark,
@@ -69,24 +69,24 @@ export function PortfolioWorld({
     () =>
       isDark
         ? {
-            bg: "#0F1F1E",
-            plasterWall: "#152928",
-            frieze: "#1B3331",
-            baseboard: "#1F3937",
-            floor: "#112221",
-            hemisphereSky: "#9EB0A8",
-            hemisphereGround: "#0F1F1E",
-            keyColor: "#FFEED4",
+            bg: "#1F1C1C",
+            plasterWall: "#262222",
+            frieze: "#2C2727",
+            baseboard: "#332D2D",
+            floor: "#171515",
+            hemisphereSky: "#B5A8A8",
+            hemisphereGround: "#121010",
+            keyColor: "#F6ECE6",
           }
         : {
-            bg: "#ECE1CF",
-            plasterWall: "#F5ECE0",
-            frieze: "#FAF4EA",
-            baseboard: "#DFCEB6",
-            floor: "#E6D7C1",
-            hemisphereSky: "#FFFDF8",
-            hemisphereGround: "#DFCEB6",
-            keyColor: "#FFF5E2",
+            bg: "#DAD4CF",
+            plasterWall: "#E4DFDB",
+            frieze: "#ECE8E4",
+            baseboard: "#EAE6E2",
+            floor: "#D8D1CB",
+            hemisphereSky: "#FFFDF9",
+            hemisphereGround: "#CBC3BC",
+            keyColor: "#FFF9F2",
           },
     [isDark]
   );
@@ -102,7 +102,7 @@ export function PortfolioWorld({
     };
   }, [hoveredDoor, enteringDoor]);
 
-  // Camera idle parallax + staged door-open & walk-through animation
+  // Camera idle glide + staged door-open and physical walk-through sequence
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const touch = touchOffset();
@@ -121,16 +121,15 @@ export function PortfolioWorld({
       tr.elapsed += dt;
 
       const targetDoorX = DOOR_POSITIONS_X[enteringDoor];
-      const totalDuration = reducedMotion ? 0.24 : 1.05;
+      const totalDuration = reducedMotion ? 0.24 : 1.1;
       const t = Math.min(1, tr.elapsed / totalDuration);
 
-      // Phase 1 (0..0.28): align front-on while hinges swing wide; Phase 2: glide straight through portal
       const moveProgress = THREE.MathUtils.smoothstep(t, 0.14, 1);
       const alignDamp = reducedMotion ? 1 : 1 - Math.exp(-9 * dt);
 
       const destCamX = targetDoorX;
-      const destCamY = THREE.MathUtils.lerp(1.3, 1.18, moveProgress);
-      const destCamZ = THREE.MathUtils.lerp(idleZ, -1.35, moveProgress);
+      const destCamY = THREE.MathUtils.lerp(1.28, 1.18, moveProgress);
+      const destCamZ = THREE.MathUtils.lerp(idleZ, -1.6, moveProgress);
 
       state.camera.position.x = THREE.MathUtils.lerp(
         state.camera.position.x,
@@ -154,7 +153,7 @@ export function PortfolioWorld({
         1.14,
         alignDamp
       );
-      cameraTargetRef.current.z = THREE.MathUtils.lerp(0, -3.2, moveProgress);
+      cameraTargetRef.current.z = THREE.MathUtils.lerp(0, -3.4, moveProgress);
 
       state.camera.lookAt(cameraTargetRef.current);
 
@@ -166,13 +165,13 @@ export function PortfolioWorld({
     }
 
     const damp = reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt);
-    const hoverShiftX = hoveredDoor ? DOOR_POSITIONS_X[hoveredDoor] * 0.16 : 0;
+    const hoverShiftX = hoveredDoor ? DOOR_POSITIONS_X[hoveredDoor] * 0.14 : 0;
 
-    const destCamX = px * 0.24 + hoverShiftX;
-    const destCamY = 1.32 + py * 0.08;
+    const destCamX = px * 0.22 + hoverShiftX;
+    const destCamY = 1.3 + py * 0.08;
     const destCamZ = hoveredDoor ? idleZ - 0.18 : idleZ;
     const lookX = px * 0.08 + hoverShiftX * 0.55;
-    const lookY = 1.16 + py * 0.04;
+    const lookY = 1.15 + py * 0.04;
 
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
@@ -211,7 +210,7 @@ export function PortfolioWorld({
 
   const castShadows = tier === "desktop";
 
-  // Extruded architectural plaster wall with curved arched portals punched through cleanly (zero spandrel gaps)
+  // Extruded architectural plaster wall with curved arched portals cleanly carved through
   const archedFacadeGeometry = useMemo(() => {
     const wall = new THREE.Shape();
     const archR = 0.56;
@@ -235,12 +234,11 @@ export function PortfolioWorld({
     wall.lineTo(-6.2, 2.42);
     wall.closePath();
 
-    const geo = new THREE.ExtrudeGeometry(wall, {
+    return new THREE.ExtrudeGeometry(wall, {
       depth: 0.16,
       bevelEnabled: false,
       curveSegments: 24,
     });
-    return geo;
   }, []);
 
   useEffect(() => {
@@ -254,17 +252,16 @@ export function PortfolioWorld({
       <color attach="background" args={[wallPalette.bg]} />
       <fog attach="fog" args={[wallPalette.bg, 9.5, 22]} />
 
-      {/* Warm Gallery Corridor Lighting */}
       <hemisphereLight
         args={[
           wallPalette.hemisphereSky,
           wallPalette.hemisphereGround,
-          isDark ? 0.85 : 1.18,
+          isDark ? 0.9 : 1.18,
         ]}
       />
       <directionalLight
-        position={[3.2, 5.8, 5.4]}
-        intensity={isDark ? 1.15 : 1.5}
+        position={[2.8, 5.8, 5.8]}
+        intensity={isDark ? 1.15 : 1.48}
         color={wallPalette.keyColor}
         castShadow={castShadows}
         shadow-mapSize-width={512}
@@ -278,19 +275,19 @@ export function PortfolioWorld({
         shadow-bias={-0.0005}
       />
       <pointLight
-        position={[-2.8, 2.2, 2.8]}
-        intensity={isDark ? 1.05 : 0.65}
-        color="#CC735B"
-        distance={8}
+        position={[-2.4, 2.4, 3.0]}
+        intensity={isDark ? 0.95 : 0.55}
+        color="#E8D6D2"
+        distance={9}
       />
       <pointLight
-        position={[2.8, 2.2, 2.8]}
-        intensity={isDark ? 1.05 : 0.65}
-        color="#D5A64D"
-        distance={8}
+        position={[2.4, 2.4, 3.0]}
+        intensity={isDark ? 0.95 : 0.55}
+        color="#F0E6DC"
+        distance={9}
       />
 
-      {/* Gallery Floor extending continuously behind threshold & foreground */}
+      {/* Gallery Floor extending continuously behind threshold & corridor */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0, 1.3]}
@@ -304,10 +301,10 @@ export function PortfolioWorld({
         />
       </mesh>
 
-      {/* Architectural Floor Trim along Threshold Line */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0.52]}>
-        <planeGeometry args={[8.4, 0.06]} />
-        <meshStandardMaterial color={wallPalette.baseboard} roughness={0.7} />
+      {/* Architectural Baseboard Strip along Wall Threshold */}
+      <mesh position={[0, 0.06, 0.08]}>
+        <boxGeometry args={[12.4, 0.12, 0.04]} />
+        <meshStandardMaterial color={wallPalette.baseboard} roughness={0.72} />
       </mesh>
 
       {/* Arched Architectural Plaster Wall Facade Framing All Four Portals */}
@@ -319,7 +316,7 @@ export function PortfolioWorld({
         <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.88} />
       </mesh>
 
-      {/* Upper Lintel Wall Header Above Arched Facade */}
+      {/* Upper Wall Lintel Above Arched Gallery */}
       <mesh position={[0, 3.04, -0.02]} receiveShadow={castShadows}>
         <boxGeometry args={[12.4, 1.24, 0.18]} />
         <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.88} />
@@ -335,7 +332,7 @@ export function PortfolioWorld({
         <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.95} />
       </mesh>
 
-      {/* Four Interactive Architectural Doors + 3D Studio Interiors */}
+      {/* Four Interactive Arched Doors + 3D Studio Interiors */}
       {DOMAIN_DOORS.map((door) => (
         <DomainDoor
           key={door.id}
@@ -343,6 +340,7 @@ export function PortfolioWorld({
           position={[DOOR_POSITIONS_X[door.id], 0, 0]}
           isDark={isDark}
           isHovered={hoveredDoor === door.id}
+          isAnyHovered={Boolean(hoveredDoor)}
           isOpen={enteringDoor === door.id}
           simplified={tier !== "desktop"}
           reducedMotion={reducedMotion}
