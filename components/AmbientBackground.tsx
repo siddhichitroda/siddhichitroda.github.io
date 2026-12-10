@@ -22,26 +22,26 @@ export function AmbientBackground({ variant }: AmbientBackgroundProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Subtle technical dotted pattern over architectural grid */}
+        {/* Subtle technical architectural grid / dot field tuned to Warm Oat & Forest Teal */}
         <div
-          className="absolute inset-0 opacity-60"
+          className="absolute inset-0 opacity-45 dark:opacity-35"
           style={{
             backgroundImage:
-              "radial-gradient(circle, rgba(199, 203, 194, 0.2) 1px, transparent 1px)",
-            backgroundSize: "26px 26px",
+              "radial-gradient(circle, var(--border-strong) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
             maskImage:
-              "radial-gradient(ellipse 85% 75% at 50% 45%, #000 40%, transparent 100%)",
+              "radial-gradient(ellipse 88% 76% at 50% 45%, #000 35%, transparent 100%)",
             WebkitMaskImage:
-              "radial-gradient(ellipse 85% 75% at 50% 45%, #000 40%, transparent 100%)",
+              "radial-gradient(ellipse 88% 76% at 50% 45%, #000 35%, transparent 100%)",
           }}
         />
 
-        {/* Soft blurred radial glows in muted sage and terracotta */}
+        {/* Soft blurred ambient glows in marigold, sage and coral */}
         <div
           className="ambient-glow-breathe absolute -top-28 -left-20 h-[380px] w-[380px] sm:h-[520px] sm:w-[520px] rounded-full blur-3xl"
           style={{
             background:
-              "radial-gradient(circle, rgba(119, 131, 111, 0.24) 0%, rgba(86, 99, 79, 0.09) 48%, transparent 74%)",
+              "radial-gradient(circle, rgba(213, 166, 77, 0.22) 0%, rgba(154, 169, 133, 0.12) 48%, transparent 74%)",
           }}
         />
         <div
@@ -49,18 +49,36 @@ export function AmbientBackground({ variant }: AmbientBackgroundProps) {
           style={{
             animationDelay: "6s",
             background:
-              "radial-gradient(circle, rgba(183, 123, 97, 0.2) 0%, rgba(183, 123, 97, 0.06) 48%, transparent 74%)",
+              "radial-gradient(circle, rgba(204, 115, 91, 0.18) 0%, rgba(24, 59, 58, 0.08) 48%, transparent 74%)",
           }}
         />
 
-        {/* Left outer gutter vertical pipeline & data flow diagram with restrained parallax */}
+        {/* Slow rotating orbital architectural ring in upper gallery corner */}
+        <svg
+          className="ambient-slow-spin hidden lg:block absolute top-14 left-[44%] h-[340px] w-[340px] text-[var(--border-strong)]/40"
+          viewBox="0 0 340 340"
+          fill="none"
+        >
+          <circle
+            cx="170"
+            cy="170"
+            r="156"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="6 10"
+          />
+          <circle cx="170" cy="14" r="3" fill="var(--accent-marigold)" />
+          <circle cx="326" cy="170" r="2.5" fill="var(--accent-coral)" />
+        </svg>
+
+        {/* Left outer gutter architectural circuit & data trace */}
         <ParallaxLayer
-          offset={26}
+          offset={24}
           className="hidden min-[1300px]:block absolute top-28 left-4 h-[340px] w-24"
         >
           <div className="relative h-full w-full">
             <svg
-              className="ambient-pulse-line h-full w-full text-[#77836F]/55"
+              className="ambient-pulse-line h-full w-full text-[var(--accent-sage)]/70"
               viewBox="0 0 96 340"
               fill="none"
             >
@@ -75,8 +93,8 @@ export function AmbientBackground({ variant }: AmbientBackgroundProps) {
               />
               <path
                 d="M 28 52 L 68 52 L 68 124 L 28 124"
-                stroke="#C78A70"
-                strokeOpacity="0.65"
+                stroke="var(--accent-coral)"
+                strokeOpacity="0.6"
                 strokeWidth="1"
               />
               <rect
@@ -84,45 +102,46 @@ export function AmbientBackground({ variant }: AmbientBackgroundProps) {
                 y="168"
                 width="38"
                 height="28"
+                rx="3"
                 stroke="currentColor"
                 strokeWidth="1"
-                fill="#1D211D"
-                fillOpacity="0.65"
+                fill="var(--surface-paper)"
+                fillOpacity="0.82"
               />
               <line
                 x1="50"
                 y1="178"
                 x2="74"
                 y2="178"
-                stroke="#C78A70"
+                stroke="var(--accent-coral)"
                 strokeOpacity="0.7"
                 strokeWidth="1"
               />
               <line x1="50" y1="185" x2="68" y2="185" stroke="currentColor" strokeWidth="1" />
               <path d="M 28 228 L 76 228 L 76 286 L 28 286" stroke="currentColor" strokeWidth="1" />
-              <circle cx="28" cy="52" r="3" fill="#C78A70" />
-              <circle cx="28" cy="124" r="3" fill="#8A9682" />
-              <circle cx="28" cy="228" r="3" fill="#8A9682" />
-              <circle cx="28" cy="286" r="3" fill="#F5F3EC" fillOpacity="0.75" />
+              <circle cx="28" cy="52" r="3" fill="var(--accent-coral)" />
+              <circle cx="28" cy="124" r="3" fill="var(--accent-sage)" />
+              <circle cx="28" cy="228" r="3" fill="var(--accent-marigold)" />
+              <circle cx="28" cy="286" r="3" fill="var(--ink-primary)" fillOpacity="0.45" />
             </svg>
             <span
-              className="ambient-particle absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[#C78A70]"
+              className="ambient-particle absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[var(--accent-coral)]"
               style={{
                 offsetPath: "path('M 28 8 L 28 332')",
-                boxShadow: "0 0 8px rgba(199, 138, 112, 0.85)",
+                boxShadow: "0 0 8px rgba(204, 115, 91, 0.7)",
               }}
             />
           </div>
         </ParallaxLayer>
 
-        {/* Right outer gutter browser wireframe + node topology with opposing parallax */}
+        {/* Right outer gutter browser wireframe + node topology */}
         <ParallaxLayer
-          offset={-24}
-          className="hidden min-[1300px]:block absolute top-24 right-4 h-[350px] w-28"
+          offset={-22}
+          className="hidden min-[1300px]:block absolute top-28 right-4 h-[350px] w-28"
         >
           <div className="relative h-full w-full">
             <svg
-              className="ambient-pulse-line h-full w-full text-[#8A9682]/55"
+              className="ambient-pulse-line h-full w-full text-[var(--accent-olive)]/55"
               viewBox="0 0 112 350"
               fill="none"
               style={{ animationDelay: "3s" }}
@@ -141,49 +160,49 @@ export function AmbientBackground({ variant }: AmbientBackgroundProps) {
                 y="26"
                 width="66"
                 height="48"
-                rx="2"
+                rx="4"
                 stroke="currentColor"
                 strokeWidth="1"
-                fill="#1D211D"
-                fillOpacity="0.75"
+                fill="var(--surface-paper)"
+                fillOpacity="0.86"
               />
               <line x1="10" y1="38" x2="76" y2="38" stroke="currentColor" strokeWidth="1" />
-              <circle cx="17" cy="32" r="1.5" fill="#C78A70" />
-              <circle cx="23" cy="32" r="1.5" fill="#8A9682" />
-              <circle cx="29" cy="32" r="1.5" fill="#F5F3EC" fillOpacity="0.5" />
-              <rect x="17" y="45" width="34" height="4" fill="#8A9682" fillOpacity="0.45" />
+              <circle cx="17" cy="32" r="1.5" fill="var(--accent-coral)" />
+              <circle cx="23" cy="32" r="1.5" fill="var(--accent-marigold)" />
+              <circle cx="29" cy="32" r="1.5" fill="var(--accent-sage)" />
+              <rect x="17" y="45" width="34" height="4" fill="var(--accent-sage)" fillOpacity="0.55" />
               <rect x="17" y="53" width="48" height="3" fill="currentColor" fillOpacity="0.35" />
-              <rect x="17" y="60" width="28" height="3" fill="#C78A70" fillOpacity="0.45" />
+              <rect x="17" y="60" width="28" height="3" fill="var(--accent-coral)" fillOpacity="0.55" />
 
               <path
                 d="M 42 74 L 42 126 L 84 156 L 84 220 L 34 252 L 34 304 L 84 326"
-                stroke="#C78A70"
+                stroke="var(--accent-coral)"
                 strokeOpacity="0.6"
                 strokeWidth="1"
               />
-              <circle cx="42" cy="126" r="3" fill="#8A9682" />
-              <circle cx="84" cy="156" r="3" fill="#C78A70" />
-              <circle cx="34" cy="252" r="3" fill="#F5F3EC" fillOpacity="0.8" />
-              <circle cx="84" cy="326" r="3" fill="#8A9682" />
+              <circle cx="42" cy="126" r="3" fill="var(--accent-sage)" />
+              <circle cx="84" cy="156" r="3" fill="var(--accent-coral)" />
+              <circle cx="34" cy="252" r="3" fill="var(--accent-marigold)" />
+              <circle cx="84" cy="326" r="3" fill="var(--accent-olive)" />
             </svg>
             <span
-              className="ambient-particle absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[#8A9682]"
+              className="ambient-particle absolute top-0 left-0 h-1.5 w-1.5 rounded-full bg-[var(--accent-marigold)]"
               style={{
                 animationDuration: "11s",
                 offsetPath:
                   "path('M 42 74 L 42 126 L 84 156 L 84 220 L 34 252 L 34 304 L 84 326')",
-                boxShadow: "0 0 8px rgba(138, 150, 130, 0.85)",
+                boxShadow: "0 0 8px rgba(213, 166, 77, 0.7)",
               }}
             />
           </div>
         </ParallaxLayer>
 
-        {/* Floating code symbols */}
-        <span className="ambient-float-y absolute top-24 right-[6%] sm:right-[4%] font-mono text-xs tracking-[0.14em] text-[#8A9682]/55">
+        {/* Minimal floating code notation markers */}
+        <span className="ambient-float-y absolute top-24 right-[6%] sm:right-[4%] font-mono text-xs tracking-[0.14em] text-[var(--ink-muted)]/60">
           {"{ }"}
         </span>
 
-        <span className="ambient-drift-xy hidden md:block absolute bottom-20 left-[11%] font-mono text-xs tracking-[0.14em] text-[#C78A70]/50">
+        <span className="ambient-drift-xy hidden md:block absolute bottom-20 left-[9%] font-mono text-xs tracking-[0.14em] text-[var(--accent-coral-ink)]/55">
           {"</>"}
         </span>
       </div>

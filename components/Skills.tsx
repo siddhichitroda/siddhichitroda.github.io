@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { portfolioData } from "@/data/portfolio";
 import { AbilityCard3D } from "./AbilityCard3D";
+import { AmbientBackground } from "./AmbientBackground";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
 import { SkillIcon } from "./SkillIcon";
@@ -27,9 +28,10 @@ export function Skills() {
   return (
     <section
       id="skills"
-      className="relative bg-[var(--surface-paper)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
+      className="relative overflow-x-clip bg-[var(--surface-paper)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
     >
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
+      <AmbientBackground variant="skills" />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeader
             number={skills.sectionNumber}

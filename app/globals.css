@@ -196,6 +196,21 @@ html {
   animation: ambientParticleTravel 9.5s linear infinite;
 }
 
+@keyframes themeCordSway {
+  0%,
+  100% {
+    transform: rotate(-1.1deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
+  }
+}
+
+.theme-cord-idle {
+  transform-origin: 50% 0%;
+  animation: themeCordSway 5.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -216,7 +231,8 @@ html {
   .ambient-glow-breathe,
   .ambient-slow-spin,
   .ambient-slow-spin-reverse,
-  .ambient-particle {
+  .ambient-particle,
+  .theme-cord-idle {
     animation: none !important;
   }
 

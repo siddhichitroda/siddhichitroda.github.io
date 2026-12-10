@@ -3,6 +3,7 @@
 import { BookOpen, Briefcase, GraduationCap, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { portfolioData } from "@/data/portfolio";
+import { AmbientBackground } from "./AmbientBackground";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
 
@@ -48,14 +49,15 @@ export function PersonalStory() {
   return (
     <section
       id="story"
-      className="relative bg-[var(--surface-paper)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
+      className="relative overflow-x-clip bg-[var(--surface-paper)] border-y border-[var(--border-hairline)] py-20 sm:py-28 transition-colors duration-300"
     >
+      <AmbientBackground variant="experience" />
       {/* Preserve direct #experience, #about, and #education anchor compatibility */}
       <span id="about" className="sr-only" />
       <span id="experience" className="sr-only" />
       <span id="education" className="sr-only" />
 
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Sticky Chapter Counter & Academic Credential Panel */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">

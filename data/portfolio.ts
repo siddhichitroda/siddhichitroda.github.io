@@ -93,10 +93,10 @@ export const DOMAIN_DOORS: readonly DomainDoorData[] = [
       "React and Next.js",
       "PHP and Bootstrap",
       "Responsive website development",
-      "Smart Canteen project",
+      "Smart Canteen & Food Donation",
     ],
     featuredProjectId: "smart-canteen",
-    featuredProjectLabel: "Smart Canteen Token & Queue System",
+    featuredProjectLabel: "Smart Canteen & Food Donation",
   },
   {
     id: "ai-lab",

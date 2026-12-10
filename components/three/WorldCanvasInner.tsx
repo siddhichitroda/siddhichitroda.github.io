@@ -12,9 +12,10 @@ interface WorldCanvasInnerProps {
   reducedMotion: boolean;
   isInViewport: boolean;
   hoveredDoor: DomainDoorId | null;
-  selectedDoor: DomainDoorId | null;
+  enteringDoor: DomainDoorId | null;
   onHoverDoor: (id: DomainDoorId | null) => void;
   onSelectDoor: (id: DomainDoorId) => void;
+  onEnterComplete: (id: DomainDoorId) => void;
   onContextLost: () => void;
 }
 
@@ -27,9 +28,10 @@ export default function WorldCanvasInner({
   reducedMotion,
   isInViewport,
   hoveredDoor,
-  selectedDoor,
+  enteringDoor,
   onHoverDoor,
   onSelectDoor,
+  onEnterComplete,
   onContextLost,
 }: WorldCanvasInnerProps) {
   const touchOffsetRef = useRef({ x: 0, y: 0 });
@@ -89,7 +91,13 @@ export default function WorldCanvasInner({
       <Canvas
         shadows={tier === "desktop"}
         dpr={dpr}
-        frameloop={isInViewport && !reducedMotion ? "always" : "demand"}
+        frameloop={
+          enteringDoor
+            ? "always"
+            : isInViewport && !reducedMotion
+            ? "always"
+            : "demand"
+        }
         camera={{
           position: [0, 1.32, tier === "tablet" ? 7.35 : 6.1],
           fov: 38,
@@ -121,10 +129,11 @@ export default function WorldCanvasInner({
           tier={tier}
           reducedMotion={reducedMotion}
           hoveredDoor={hoveredDoor}
-          selectedDoor={selectedDoor}
+          enteringDoor={enteringDoor}
           touchOffset={getTouchOffset}
           onHoverDoor={onHoverDoor}
           onSelectDoor={onSelectDoor}
+          onEnterComplete={onEnterComplete}
         />
       </Canvas>
     </div>

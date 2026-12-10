@@ -1,5 +1,6 @@
 import { Award } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { AmbientBackground } from "./AmbientBackground";
 import { Reveal } from "./Reveal";
 import { SectionHeader } from "./SectionHeader";
 
@@ -10,9 +11,10 @@ export function Certifications() {
   return (
     <section
       id="certifications"
-      className="bg-[var(--surface-page)] py-20 sm:py-24 transition-colors duration-300"
+      className="relative overflow-hidden bg-[var(--surface-page)] py-20 sm:py-24 transition-colors duration-300"
     >
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
+      <AmbientBackground variant="learning" />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <Reveal className="lg:col-span-4">
             <SectionHeader

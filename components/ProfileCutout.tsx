@@ -1,39 +1,125 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 import Image from "next/image";
-import { type PointerEvent, useState } from "react";
+import { type PointerEvent, type TouchEvent, useEffect, useRef, useState } from "react";
 
 interface ProfileCutoutProps {
   className?: string;
 }
 
+const PORTRAIT_WIDTH = 798;
+const PORTRAIT_HEIGHT = 1292;
+
 /**
- * Displays Siddhi's real transparent cutout cleanly inside the foreground of the 3D portfolio world
- * with a pixel-aligned blazer-only color transition (--suit-hover-color) on pointer hover or tap toggle.
+ * Displays Siddhi's real transparent cutout naturally inside the Hero foreground
+ * with a feathered ~80px cursor-local blazer spotlight clipped strictly to the pixel mask.
  */
 export function ProfileCutout({ className = "" }: ProfileCutoutProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [isBlazerHovered, setIsBlazerHovered] = useState(false);
-  const [isTapLocked, setIsTapLocked] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const spotScreenRef = useRef<HTMLDivElement>(null);
+  const spotColorRef = useRef<HTMLDivElement>(null);
+  const maskPixelsRef = useRef<{
+    width: number;
+    height: number;
+    data: Uint8ClampedArray;
+  } | null>(null);
 
-  const isBlazerTinted = isBlazerHovered || isTapLocked;
+  const [isSpotActive, setIsSpotActive] = useState(false);
 
-  const handleBlazerPointerEnter = (e: PointerEvent<SVGPathElement>) => {
-    if (e.pointerType !== "touch") {
-      setIsBlazerHovered(true);
+  // Decode pixel-exact blazer mask once offscreen for surgical pixel-level hover detection
+  useEffect(() => {
+    let active = true;
+    const maskImg = new window.Image();
+    maskImg.src = "/images/profile/siddhi-blazer-mask.png";
+    maskImg.onload = () => {
+      if (!active) return;
+      const offscreen = document.createElement("canvas");
+      offscreen.width = maskImg.naturalWidth || PORTRAIT_WIDTH;
+      offscreen.height = maskImg.naturalHeight || PORTRAIT_HEIGHT;
+      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(maskImg, 0, 0);
+      const imgData = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
+      maskPixelsRef.current = {
+        width: offscreen.width,
+        height: offscreen.height,
+        data: imgData.data,
+      };
+    };
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateSpotAtPoint = (clientX: number, clientY: number) => {
+    const frameEl = frameRef.current;
+    const maskInfo = maskPixelsRef.current;
+    if (!frameEl || !maskInfo) {
+      setIsSpotActive(false);
+      return;
+    }
+
+    const rect = frameEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const localX = clientX - rect.left;
+    const localY = clientY - rect.top;
+
+    if (localX < 0 || localY < 0 || localX > rect.width || localY > rect.height) {
+      setIsSpotActive(false);
+      return;
+    }
+
+    const px = Math.min(
+      maskInfo.width - 1,
+      Math.max(0, Math.floor((localX / rect.width) * maskInfo.width))
+    );
+    const py = Math.min(
+      maskInfo.height - 1,
+      Math.max(0, Math.floor((localY / rect.height) * maskInfo.height))
+    );
+
+    const alpha = maskInfo.data[(py * maskInfo.width + px) * 4 + 3];
+    if (alpha <= 42) {
+      setIsSpotActive(false);
+      return;
+    }
+
+    const pxCoord = `${localX.toFixed(1)}px`;
+    const pyCoord = `${localY.toFixed(1)}px`;
+    spotScreenRef.current?.style.setProperty("--spot-x", pxCoord);
+    spotScreenRef.current?.style.setProperty("--spot-y", pyCoord);
+    spotColorRef.current?.style.setProperty("--spot-x", pxCoord);
+    spotColorRef.current?.style.setProperty("--spot-y", pyCoord);
+    setIsSpotActive(true);
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    updateSpotAtPoint(e.clientX, e.clientY);
+  };
+
+  const handlePointerLeave = () => {
+    setIsSpotActive(false);
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 1) {
+      updateSpotAtPoint(e.touches[0].clientX, e.touches[0].clientY);
     }
   };
 
-  const handleBlazerPointerLeave = (e: PointerEvent<SVGPathElement>) => {
-    if (e.pointerType !== "touch") {
-      setIsBlazerHovered(false);
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 1) {
+      updateSpotAtPoint(e.touches[0].clientX, e.touches[0].clientY);
     }
   };
 
-  const handleBlazerClick = () => {
-    setIsTapLocked((prev) => !prev);
+  const handleTouchEnd = () => {
+    setIsSpotActive(false);
   };
 
   const entranceProps = prefersReducedMotion
@@ -44,117 +130,89 @@ export function ProfileCutout({ className = "" }: ProfileCutoutProps) {
         transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const },
       };
 
+  const maskStyles = {
+    maskImage: "url(/images/profile/siddhi-blazer-mask.png)",
+    WebkitMaskImage: "url(/images/profile/siddhi-blazer-mask.png)",
+    maskSize: "100% 100%",
+    WebkitMaskSize: "100% 100%",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+  } as const;
+
   return (
     <motion.div
       {...entranceProps}
-      className={`relative select-none w-full max-w-[360px] sm:max-w-[400px] lg:max-w-[430px] mx-auto flex flex-col items-center ${className}`}
+      className={`relative select-none w-full max-w-[330px] sm:max-w-[390px] lg:max-w-[440px] mx-auto ${className}`}
     >
-      {/* Floating Portrait Stack with Exact 1218x1292 Container Box */}
+      {/* Floating Portrait Cutout standing cleanly in the foreground without background cards or circles */}
       <motion.div
-        animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
         transition={
           prefersReducedMotion
             ? undefined
-            : { duration: 6.5, repeat: Infinity, ease: "easeInOut" }
+            : { duration: 6.8, repeat: Infinity, ease: "easeInOut" }
         }
         className="relative w-full"
       >
-        {/* Subtle Grounded Architectural Shadow */}
+        {/* Subtle Floor Depth Shadow directly beneath waist base */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-3 left-1/2 h-8 w-[64%] -translate-x-1/2 rounded-full bg-[var(--forest-teal)]/22 blur-xl dark:bg-black/45"
+          className="pointer-events-none absolute -bottom-2 left-1/2 h-6 w-[72%] -translate-x-1/2 rounded-full bg-[#183B3A]/20 blur-lg dark:bg-black/45"
         />
 
-        {/* Strict 1218x1292 Aspect Box containing ONLY identically aligned portrait/mask layers */}
         <div
-          className="relative w-full overflow-hidden"
-          style={{ aspectRatio: "1218 / 1292" }}
+          ref={frameRef}
+          data-testid="portrait-cutout-frame"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          className="relative w-full overflow-hidden touch-pan-y"
+          style={{ aspectRatio: `${PORTRAIT_WIDTH} / ${PORTRAIT_HEIGHT}` }}
         >
-          {/* Base Real Portrait Cutout (face, hair, skin, shirt, necklace intact) */}
+          {/* Base Untouched Real Portrait Cutout */}
           <Image
             src="/images/profile/siddhi-cutout.png"
-            alt="Siddhi Chitroda portrait in black blazer"
-            width={1218}
-            height={1292}
+            alt="Siddhi Chitroda wearing a black blazer"
+            width={PORTRAIT_WIDTH}
+            height={PORTRAIT_HEIGHT}
             priority
-            className="relative z-10 block h-full w-full object-fill drop-shadow-[0_18px_32px_rgba(24,59,58,0.18)] dark:drop-shadow-[0_22px_36px_rgba(0,0,0,0.45)]"
+            className="relative z-10 block h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(24,59,58,0.16)] dark:drop-shadow-[0_22px_36px_rgba(0,0,0,0.45)]"
           />
 
-          {/* Blazer-Only Pixel Mask Color Overlay (--suit-hover-color) */}
+          {/* Feathered ~84px Radial Brush Spot Clipped Strictly to Blazer Pixels (--suit-hover-color) */}
           <div
+            ref={spotScreenRef}
             aria-hidden="true"
-            data-testid="blazer-color-overlay"
-            data-active={isBlazerTinted ? "true" : "false"}
-            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ease-out"
+            data-testid="blazer-spotlight-overlay"
+            data-active={isSpotActive ? "true" : "false"}
+            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 ease-out"
             style={{
-              opacity: isBlazerTinted ? 0.82 : 0,
-              backgroundColor: "var(--suit-hover-color, #70263D)",
+              opacity: isSpotActive ? 0.94 : 0,
               mixBlendMode: "screen",
-              maskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-              WebkitMaskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-              maskSize: "100% 100%",
-              WebkitMaskSize: "100% 100%",
-              maskRepeat: "no-repeat",
-              WebkitMaskRepeat: "no-repeat",
+              backgroundImage:
+                "radial-gradient(circle 84px at var(--spot-x, -200px) var(--spot-y, -200px), color-mix(in srgb, var(--suit-hover-color, #70263D) 94%, transparent) 0%, color-mix(in srgb, var(--suit-hover-color, #70263D) 56%, transparent) 46%, transparent 80%)",
+              ...maskStyles,
             }}
           />
 
-          {/* Depth & Sheen Reinforcement Pass Inside Masked Blazer */}
+          {/* Subtle Chromatic Depth Pass Matching Feathered Brush */}
           <div
+            ref={spotColorRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300 ease-out"
+            className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 ease-out"
             style={{
-              opacity: isBlazerTinted ? 0.36 : 0,
-              backgroundColor: "var(--suit-hover-color, #70263D)",
+              opacity: isSpotActive ? 0.38 : 0,
               mixBlendMode: "color",
-              maskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-              WebkitMaskImage: "url(/images/profile/siddhi-blazer-mask.png)",
-              maskSize: "100% 100%",
-              WebkitMaskSize: "100% 100%",
-              maskRepeat: "no-repeat",
-              WebkitMaskRepeat: "no-repeat",
+              backgroundImage:
+                "radial-gradient(circle 84px at var(--spot-x, -200px) var(--spot-y, -200px), var(--suit-hover-color, #70263D) 0%, transparent 78%)",
+              ...maskStyles,
             }}
           />
-
-          {/* Blazer-Only SVG Hit Region mapped 1:1 onto 1218x1292 cutout */}
-          <svg
-            viewBox="0 0 1218 1292"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-            aria-hidden="true"
-          >
-            <path
-              d="M240 1080 L230 880 L255 620 L305 515 L390 495 L438 510 L446 660 L460 855 L532 512 L554 655 L575 785 L588 876 L602 876 L625 685 L652 545 L675 520 L692 735 L702 885 L815 882 L845 795 L862 510 L935 555 L965 675 L982 855 L965 1095 L932 1145 L952 1292 L252 1292 L298 1135 Z M720 896 L824 882 L828 922 L775 952 L720 954 Z M390 916 L412 902 L445 907 L440 921 L396 922 Z"
-              fill="transparent"
-              fillRule="evenodd"
-              className="pointer-events-auto cursor-pointer"
-              data-testid="blazer-hit-zone"
-              onPointerEnter={handleBlazerPointerEnter}
-              onPointerLeave={handleBlazerPointerLeave}
-              onClick={handleBlazerClick}
-            />
-          </svg>
         </div>
       </motion.div>
-
-      {/* Clean Touch & Desktop Toggle Pill Positioned Below Cutout Frame */}
-      <div className="relative z-40 mt-4 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={() => setIsTapLocked((prev) => !prev)}
-          aria-pressed={isTapLocked}
-          data-testid="blazer-toggle-button"
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-paper)]/95 px-4 py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-primary)] shadow-sm transition-colors hover:border-[var(--accent-coral)] cursor-pointer"
-        >
-          <Sparkles
-            className="h-3 w-3 text-[var(--accent-coral)]"
-            aria-hidden="true"
-          />
-          <span>
-            {isBlazerTinted ? "Blazer: Rich Maroon" : "Hover / Tap Blazer"}
-          </span>
-        </button>
-      </div>
     </motion.div>
   );
 }

@@ -13,10 +13,11 @@ interface PortfolioWorldProps {
   tier: WorldRenderTier;
   reducedMotion: boolean;
   hoveredDoor: DomainDoorId | null;
-  selectedDoor: DomainDoorId | null;
+  enteringDoor: DomainDoorId | null;
   touchOffset: () => { x: number; y: number };
   onHoverDoor: (id: DomainDoorId | null) => void;
   onSelectDoor: (id: DomainDoorId) => void;
+  onEnterComplete: (id: DomainDoorId) => void;
 }
 
 const DOOR_POSITIONS_X: Record<DomainDoorId, number> = {
@@ -27,20 +28,42 @@ const DOOR_POSITIONS_X: Record<DomainDoorId, number> = {
 };
 
 /**
- * Architectural gallery wall uniting the four domain doorways with soft sunlit oat shadows and camera glide.
+ * Architectural gallery corridor housing four themed 3D doorways with real interior rooms
+ * and an animated camera fly-through sequence upon entering a door.
  */
 export function PortfolioWorld({
   isDark,
   tier,
   reducedMotion,
   hoveredDoor,
-  selectedDoor,
+  enteringDoor,
   touchOffset,
   onHoverDoor,
   onSelectDoor,
+  onEnterComplete,
 }: PortfolioWorldProps) {
   const { invalidate } = useThree();
   const cameraTargetRef = useRef(new THREE.Vector3(0, 1.18, 0));
+
+  const transitionRef = useRef<{
+    doorId: DomainDoorId | null;
+    elapsed: number;
+    completed: boolean;
+  }>({
+    doorId: null,
+    elapsed: 0,
+    completed: false,
+  });
+
+  useEffect(() => {
+    if (enteringDoor !== transitionRef.current.doorId) {
+      transitionRef.current = {
+        doorId: enteringDoor,
+        elapsed: 0,
+        completed: false,
+      };
+    }
+  }, [enteringDoor]);
 
   const wallPalette = useMemo(
     () =>
@@ -70,19 +93,18 @@ export function PortfolioWorld({
 
   useEffect(() => {
     invalidate();
-  }, [isDark, hoveredDoor, selectedDoor, tier, reducedMotion, invalidate]);
+  }, [isDark, hoveredDoor, enteringDoor, tier, reducedMotion, invalidate]);
 
   useEffect(() => {
-    document.body.style.cursor = hoveredDoor ? "pointer" : "auto";
+    document.body.style.cursor = hoveredDoor && !enteringDoor ? "pointer" : "auto";
     return () => {
       document.body.style.cursor = "auto";
     };
-  }, [hoveredDoor]);
+  }, [hoveredDoor, enteringDoor]);
 
-  // Master camera glide + gentle cursor parallax controller
+  // Camera idle parallax + staged door-open & walk-through animation
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const damp = reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt);
     const touch = touchOffset();
 
     const px = reducedMotion
@@ -92,19 +114,65 @@ export function PortfolioWorld({
       ? 0
       : THREE.MathUtils.clamp(state.pointer.y + touch.y, -1, 1);
 
-    let destCamX = px * 0.24;
-    let destCamY = 1.32 + py * 0.09;
-    let destCamZ = tier === "tablet" ? 7.35 : tier === "mobile" ? 8.2 : 6.1;
-    let lookX = px * 0.08;
-    const lookY = 1.16 + py * 0.04;
+    const idleZ = tier === "tablet" ? 7.35 : tier === "mobile" ? 8.2 : 6.1;
 
-    if (selectedDoor) {
-      const targetDoorX = DOOR_POSITIONS_X[selectedDoor];
-      destCamX = targetDoorX * 0.78 + px * 0.1;
-      destCamY = 1.24 + py * 0.06;
-      destCamZ = tier === "tablet" ? 4.4 : 3.7;
-      lookX = targetDoorX * 0.94;
+    if (enteringDoor) {
+      const tr = transitionRef.current;
+      tr.elapsed += dt;
+
+      const targetDoorX = DOOR_POSITIONS_X[enteringDoor];
+      const totalDuration = reducedMotion ? 0.24 : 1.05;
+      const t = Math.min(1, tr.elapsed / totalDuration);
+
+      // Phase 1 (0..0.28): align front-on while hinges swing wide; Phase 2: glide straight through portal
+      const moveProgress = THREE.MathUtils.smoothstep(t, 0.14, 1);
+      const alignDamp = reducedMotion ? 1 : 1 - Math.exp(-9 * dt);
+
+      const destCamX = targetDoorX;
+      const destCamY = THREE.MathUtils.lerp(1.3, 1.18, moveProgress);
+      const destCamZ = THREE.MathUtils.lerp(idleZ, -1.35, moveProgress);
+
+      state.camera.position.x = THREE.MathUtils.lerp(
+        state.camera.position.x,
+        destCamX,
+        alignDamp
+      );
+      state.camera.position.y = THREE.MathUtils.lerp(
+        state.camera.position.y,
+        destCamY,
+        alignDamp
+      );
+      state.camera.position.z = destCamZ;
+
+      cameraTargetRef.current.x = THREE.MathUtils.lerp(
+        cameraTargetRef.current.x,
+        targetDoorX,
+        alignDamp
+      );
+      cameraTargetRef.current.y = THREE.MathUtils.lerp(
+        cameraTargetRef.current.y,
+        1.14,
+        alignDamp
+      );
+      cameraTargetRef.current.z = THREE.MathUtils.lerp(0, -3.2, moveProgress);
+
+      state.camera.lookAt(cameraTargetRef.current);
+
+      if (t >= 0.94 && !tr.completed) {
+        tr.completed = true;
+        onEnterComplete(enteringDoor);
+      }
+      return;
     }
+
+    const damp = reducedMotion ? 1 : 1 - Math.exp(-4.5 * dt);
+    const hoverShiftX = hoveredDoor ? DOOR_POSITIONS_X[hoveredDoor] * 0.16 : 0;
+
+    const destCamX = px * 0.24 + hoverShiftX;
+    const destCamY = 1.32 + py * 0.08;
+    const destCamZ = hoveredDoor ? idleZ - 0.18 : idleZ;
+    const lookX = px * 0.08 + hoverShiftX * 0.55;
+    const lookY = 1.16 + py * 0.04;
 
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
@@ -132,33 +200,66 @@ export function PortfolioWorld({
       lookY,
       damp
     );
-    cameraTargetRef.current.z = 0;
+    cameraTargetRef.current.z = THREE.MathUtils.lerp(
+      cameraTargetRef.current.z,
+      0,
+      damp
+    );
 
     state.camera.lookAt(cameraTargetRef.current);
   });
 
   const castShadows = tier === "desktop";
 
-  // Wall pier x-coordinates strictly BETWEEN the four doorways so each arch has real interior depth!
-  const wallPiers: { x: number; w: number }[] = [
-    { x: -4.4, w: 3.16 },
-    { x: -1.52, w: 0.48 },
-    { x: 0, w: 0.48 },
-    { x: 1.52, w: 0.48 },
-    { x: 4.4, w: 3.16 },
-  ];
+  // Extruded architectural plaster wall with curved arched portals punched through cleanly (zero spandrel gaps)
+  const archedFacadeGeometry = useMemo(() => {
+    const wall = new THREE.Shape();
+    const archR = 0.56;
+    const springY = 1.64;
+    const doorCenters = [
+      DOOR_POSITIONS_X["build-lab"],
+      DOOR_POSITIONS_X["ai-lab"],
+      DOOR_POSITIONS_X["experience-lab"],
+      DOOR_POSITIONS_X["creative-corner"],
+    ];
+
+    wall.moveTo(-6.2, 0);
+    for (const cx of doorCenters) {
+      wall.lineTo(cx - archR, 0);
+      wall.lineTo(cx - archR, springY);
+      wall.absarc(cx, springY, archR, Math.PI, 0, true);
+      wall.lineTo(cx + archR, 0);
+    }
+    wall.lineTo(6.2, 0);
+    wall.lineTo(6.2, 2.42);
+    wall.lineTo(-6.2, 2.42);
+    wall.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(wall, {
+      depth: 0.16,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
+    return geo;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      archedFacadeGeometry.dispose();
+    };
+  }, [archedFacadeGeometry]);
 
   return (
     <>
       <color attach="background" args={[wallPalette.bg]} />
-      <fog attach="fog" args={[wallPalette.bg, 8.5, 19]} />
+      <fog attach="fog" args={[wallPalette.bg, 9.5, 22]} />
 
-      {/* Warm Gallery Atrium Illumination */}
+      {/* Warm Gallery Corridor Lighting */}
       <hemisphereLight
         args={[
           wallPalette.hemisphereSky,
           wallPalette.hemisphereGround,
-          isDark ? 0.8 : 1.15,
+          isDark ? 0.85 : 1.18,
         ]}
       />
       <directionalLight
@@ -178,24 +279,24 @@ export function PortfolioWorld({
       />
       <pointLight
         position={[-2.8, 2.2, 2.8]}
-        intensity={isDark ? 1.1 : 0.7}
+        intensity={isDark ? 1.05 : 0.65}
         color="#CC735B"
         distance={8}
       />
       <pointLight
         position={[2.8, 2.2, 2.8]}
-        intensity={isDark ? 1.1 : 0.7}
+        intensity={isDark ? 1.05 : 0.65}
         color="#D5A64D"
         distance={8}
       />
 
-      {/* Gallery Floor Catching Door Shadows */}
+      {/* Gallery Floor extending continuously behind threshold & foreground */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0, 1.5]}
+        position={[0, 0, 1.3]}
         receiveShadow={castShadows}
       >
-        <planeGeometry args={[16, 10]} />
+        <planeGeometry args={[16, 12]} />
         <meshStandardMaterial
           color={wallPalette.floor}
           roughness={0.86}
@@ -203,41 +304,38 @@ export function PortfolioWorld({
         />
       </mesh>
 
-      {/* Subtle Architectural Floor Border Strip Along Threshold Line */}
+      {/* Architectural Floor Trim along Threshold Line */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0.52]}>
         <planeGeometry args={[8.4, 0.06]} />
         <meshStandardMaterial color={wallPalette.baseboard} roughness={0.7} />
       </mesh>
 
-      {/* Architectural Plaster Wall Piers Between Doorways */}
-      {wallPiers.map((pier, idx) => (
-        <mesh
-          key={idx}
-          position={[pier.x, 1.45, -0.02]}
-          receiveShadow={castShadows}
-        >
-          <boxGeometry args={[pier.w, 2.9, 0.16]} />
-          <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.88} />
-        </mesh>
-      ))}
-
-      {/* Upper Architectural Lintel Wall Header Above All Arches */}
-      <mesh position={[0, 2.98, -0.02]} receiveShadow={castShadows}>
-        <boxGeometry args={[12.2, 1.35, 0.18]} />
+      {/* Arched Architectural Plaster Wall Facade Framing All Four Portals */}
+      <mesh
+        geometry={archedFacadeGeometry}
+        position={[0, 0, -0.1]}
+        receiveShadow={castShadows}
+      >
         <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.88} />
       </mesh>
-      <mesh position={[0, 2.34, 0.04]}>
-        <boxGeometry args={[12.2, 0.1, 0.22]} />
+
+      {/* Upper Lintel Wall Header Above Arched Facade */}
+      <mesh position={[0, 3.04, -0.02]} receiveShadow={castShadows}>
+        <boxGeometry args={[12.4, 1.24, 0.18]} />
+        <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 2.4, 0.04]}>
+        <boxGeometry args={[12.4, 0.1, 0.22]} />
         <meshStandardMaterial color={wallPalette.frieze} roughness={0.72} />
       </mesh>
 
-      {/* Back Enclosure Wall behind Sanctuary Alcoves */}
-      <mesh position={[0, 1.6, -0.58]}>
-        <boxGeometry args={[12.2, 3.8, 0.14]} />
+      {/* Far Enclosure Wall behind all Studio Rooms */}
+      <mesh position={[0, 1.6, -3.72]}>
+        <boxGeometry args={[12.4, 3.8, 0.14]} />
         <meshStandardMaterial color={wallPalette.plasterWall} roughness={0.95} />
       </mesh>
 
-      {/* Four Distinct Interactive Architectural Doors */}
+      {/* Four Interactive Architectural Doors + 3D Studio Interiors */}
       {DOMAIN_DOORS.map((door) => (
         <DomainDoor
           key={door.id}
@@ -245,7 +343,7 @@ export function PortfolioWorld({
           position={[DOOR_POSITIONS_X[door.id], 0, 0]}
           isDark={isDark}
           isHovered={hoveredDoor === door.id}
-          isOpen={selectedDoor === door.id}
+          isOpen={enteringDoor === door.id}
           simplified={tier !== "desktop"}
           reducedMotion={reducedMotion}
           castShadows={castShadows}

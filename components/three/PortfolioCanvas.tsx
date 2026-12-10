@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Eye, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import {
@@ -108,26 +108,35 @@ function getVisibilitySnapshot(): boolean {
 
 interface PortfolioCanvasProps {
   hoveredDoor: DomainDoorId | null;
-  selectedDoor: DomainDoorId | null;
+  enteringDoor: DomainDoorId | null;
+  fadingOut: boolean;
   onHoverDoor: (id: DomainDoorId | null) => void;
   onSelectDoor: (id: DomainDoorId) => void;
+  onEnterComplete: (id: DomainDoorId) => void;
 }
 
 /**
- * Single lazy-loaded WebGL container rendering Siddhi's architectural four-door gallery,
- * with automatic mobile simplification, off-screen frame pausing, and graceful CSS-3D fallback.
+ * Viewport-gated architectural 3D gallery shell with smooth pass-through doorway transitions.
  */
 export function PortfolioCanvas({
   hoveredDoor,
-  selectedDoor,
+  enteringDoor,
+  fadingOut,
   onHoverDoor,
   onSelectDoor,
+  onEnterComplete,
 }: PortfolioCanvasProps) {
   const { resolvedTheme } = useTheme();
-  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const webglReady = useSyncExternalStore(
     emptySubscribe,
-    () => detectWebGLSupport(),
+    detectWebGLSupport,
     () => false
   );
   const tier = useSyncExternalStore<WorldRenderTier>(
@@ -146,19 +155,16 @@ export function PortfolioCanvas({
     () => true
   );
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hasApproached, setHasApproached] = useState(false);
-  const [isInViewport, setIsInViewport] = useState(true);
   const [contextLost, setContextLost] = useState(false);
+  const [hasApproached, setHasApproached] = useState(false);
+  const [isInViewport, setIsInViewport] = useState(false);
   const [manualModeOverride, setManualModeOverride] = useState<
     "auto" | "webgl" | "fallback"
   >("auto");
 
   useEffect(() => {
     const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
-      return;
-    }
+    if (!node || typeof IntersectionObserver === "undefined") return;
 
     const preloadObserver = new IntersectionObserver(
       (entries) => {
@@ -187,7 +193,6 @@ export function PortfolioCanvas({
   const isDark = mounted ? resolvedTheme === "dark" : false;
   const webglSupported = mounted && webglReady && !contextLost;
 
-  // On phones (<640px), default to smooth touch-friendly CSS-3D hallway unless visitor explicitly opts in
   const preferWebGL =
     manualModeOverride === "webgl"
       ? true
@@ -196,9 +201,19 @@ export function PortfolioCanvas({
       : tier !== "mobile";
 
   const canRenderWebGL = webglSupported && preferWebGL && hasApproached;
-  const activeHoverMeta = DOMAIN_DOORS.find(
-    (d) => d.id === (hoveredDoor ?? selectedDoor)
+  const activeMeta = DOMAIN_DOORS.find(
+    (d) => d.id === (enteringDoor ?? hoveredDoor)
   );
+
+  // Fallback completion timer when running CSS-3D fallback mode instead of WebGL
+  useEffect(() => {
+    if (!enteringDoor || canRenderWebGL) return;
+    const timer = window.setTimeout(
+      () => onEnterComplete(enteringDoor),
+      reducedMotion ? 80 : 480
+    );
+    return () => window.clearTimeout(timer);
+  }, [enteringDoor, canRenderWebGL, reducedMotion, onEnterComplete]);
 
   const fallbackNode = (
     <WorldFallback
@@ -211,7 +226,7 @@ export function PortfolioCanvas({
           : "fallback"
       }
       hoveredDoor={hoveredDoor}
-      selectedDoor={selectedDoor}
+      enteringDoor={enteringDoor}
       onHoverDoor={onHoverDoor}
       onSelectDoor={onSelectDoor}
     />
@@ -239,11 +254,11 @@ export function PortfolioCanvas({
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
             {canRenderWebGL
-              ? "Hover or Click Any Arch"
+              ? "Hover or Click Any Arch to Enter"
               : "Tap Any Arch to Enter"}
           </span>
 
-          {webglSupported && (
+          {webglSupported && !enteringDoor && (
             <button
               type="button"
               data-testid="world-mode-toggle"
@@ -273,87 +288,111 @@ export function PortfolioCanvas({
         </div>
       </div>
 
-      {/* Main 3D Corridor Stage or Architectural Fallback */}
-      {canRenderWebGL ? (
-        <div className="relative h-[400px] sm:h-[460px] lg:h-[500px] w-full">
-          <CanvasErrorBoundary
-            fallback={fallbackNode}
-            onError={() => setContextLost(true)}
-          >
-            <WorldCanvasInner
-              isDark={isDark}
-              tier={tier}
-              reducedMotion={reducedMotion}
-              isInViewport={isInViewport && isTabVisible}
-              hoveredDoor={hoveredDoor}
-              selectedDoor={selectedDoor}
-              onHoverDoor={onHoverDoor}
-              onSelectDoor={onSelectDoor}
-              onContextLost={() => setContextLost(true)}
-            />
-          </CanvasErrorBoundary>
-
-          {/* Architectural Floor Door Nameplate Overlay Strip (keeps canvas typography clean!) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 px-4 sm:px-6 flex justify-center">
-            <div className="pointer-events-auto grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[920px]">
-              {DOMAIN_DOORS.map((door) => {
-                const isLit = hoveredDoor === door.id || selectedDoor === door.id;
-                return (
-                  <button
-                    key={door.id}
-                    type="button"
-                    onMouseEnter={() => onHoverDoor(door.id)}
-                    onMouseLeave={() => onHoverDoor(null)}
-                    onClick={() => onSelectDoor(door.id)}
-                    data-testid={`door-plaque-${door.id}`}
-                    className={`group flex flex-col items-center rounded-lg border px-2 py-2 text-center backdrop-blur-md transition-all duration-200 cursor-pointer ${
-                      isLit
-                        ? "border-[var(--accent-marigold)] bg-[var(--ink-primary)] text-[var(--surface-page)] -translate-y-1 shadow-lg"
-                        : "border-[var(--border-strong)]/85 bg-[var(--surface-paper)]/90 text-[var(--ink-primary)] hover:-translate-y-0.5 hover:border-[var(--accent-coral)]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: door.accentHex }}
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono text-[9px] tracking-[0.12em] uppercase opacity-75">
-                        {door.number}
-                      </span>
-                    </div>
-                    <span className="mt-0.5 font-[family-name:var(--font-manrope)] text-[11px] sm:text-xs font-bold leading-tight">
-                      {door.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Main Unobstructed 3D Corridor Stage or CSS-3D Fallback */}
+      <div className="relative">
+        {canRenderWebGL ? (
+          <div className="relative h-[430px] sm:h-[490px] lg:h-[530px] w-full">
+            <CanvasErrorBoundary
+              fallback={fallbackNode}
+              onError={() => setContextLost(true)}
+            >
+              <WorldCanvasInner
+                isDark={isDark}
+                tier={tier}
+                reducedMotion={reducedMotion}
+                isInViewport={isInViewport && isTabVisible}
+                hoveredDoor={hoveredDoor}
+                enteringDoor={enteringDoor}
+                onHoverDoor={onHoverDoor}
+                onSelectDoor={onSelectDoor}
+                onEnterComplete={onEnterComplete}
+                onContextLost={() => setContextLost(true)}
+              />
+            </CanvasErrorBoundary>
           </div>
-        </div>
-      ) : (
-        fallbackNode
-      )}
+        ) : (
+          fallbackNode
+        )}
 
-      {/* Live Door Indicator Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--surface-recessed)]/65 px-4 sm:px-6 py-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="h-2 w-2 rounded-full shrink-0"
-            style={{
-              backgroundColor: activeHoverMeta?.accentHex ?? "#183B3A",
-            }}
-            aria-hidden="true"
-          />
-          <p className="font-mono text-[11px] text-[var(--ink-primary)] truncate">
-            {activeHoverMeta
-              ? `Door ${activeHoverMeta.number} · ${activeHoverMeta.title} — ${activeHoverMeta.tagline}`
-              : "Select a doorway to open its space"}
-          </p>
+        {/* Smooth Doorway Threshold Veil at Peak of Pass-Through Animation */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-200 ${
+            fadingOut ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            backgroundColor: isDark ? "#0F1F1E" : "#F1E7D8",
+          }}
+        />
+      </div>
+
+      {/* Integrated Architectural Door Threshold Directory Bar (sits cleanly beneath canvas without covering doors) */}
+      <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-paper)] px-3 sm:px-6 py-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {DOMAIN_DOORS.map((door) => {
+            const isHighlighted =
+              hoveredDoor === door.id || enteringDoor === door.id;
+            return (
+              <button
+                key={door.id}
+                type="button"
+                disabled={Boolean(enteringDoor)}
+                onMouseEnter={() => onHoverDoor(door.id)}
+                onMouseLeave={() => onHoverDoor(null)}
+                onClick={() => onSelectDoor(door.id)}
+                data-testid={`door-plaque-${door.id}`}
+                className={`group flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-all duration-200 cursor-pointer disabled:cursor-wait ${
+                  isHighlighted
+                    ? "border-[var(--accent-marigold)] bg-[var(--ink-primary)] text-[var(--surface-page)] shadow-sm"
+                    : "border-[var(--border-hairline)] bg-[var(--surface-page)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-coral)]"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 rounded-full shrink-0"
+                      style={{ backgroundColor: door.accentHex }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-mono text-[9.5px] tracking-[0.12em] uppercase opacity-75">
+                      {door.number}
+                    </span>
+                  </div>
+                  <span className="mt-0.5 block truncate font-[family-name:var(--font-manrope)] text-xs font-bold">
+                    {door.title}
+                  </span>
+                </div>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0 opacity-65 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            );
+          })}
         </div>
-        <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--accent-coral-ink)] shrink-0">
-          {activeHoverMeta ? activeHoverMeta.architecturalCue : "Four Interactive Chambers"}
-        </span>
+
+        {/* Live Hallway Status Prompt */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]/70">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="h-2 w-2 rounded-full shrink-0"
+              style={{
+                backgroundColor: activeMeta?.accentHex ?? "#183B3A",
+              }}
+              aria-hidden="true"
+            />
+            <p className="font-mono text-[11px] text-[var(--ink-primary)] truncate">
+              {enteringDoor && activeMeta
+                ? `Opening Door ${activeMeta.number} · Entering ${activeMeta.title}...`
+                : activeMeta
+                ? `Door ${activeMeta.number} · ${activeMeta.title} — ${activeMeta.tagline}`
+                : "Hover any doorway to peek inside its 3D studio, click to enter"}
+            </p>
+          </div>
+          <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--accent-coral-ink)] shrink-0">
+            {activeMeta ? activeMeta.architecturalCue : "Four Dedicated Spaces"}
+          </span>
+        </div>
       </div>
     </div>
   );

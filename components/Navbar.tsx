@@ -1,15 +1,27 @@
 "use client";
 
 import { ArrowDownToLine, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { portfolioData } from "@/data/portfolio";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeCord } from "./ThemeCord";
 
 export function Navbar() {
-  const [activeId, setActiveId] = useState<string>("home");
+  const pathname = usePathname();
+  const isHome = pathname === "/" || pathname === "";
+  const isWorldRoute = pathname?.startsWith("/world") ?? false;
+
+  const [scrollActiveId, setScrollActiveId] = useState<string>("home");
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [resumeNotice, setResumeNotice] = useState<string | null>(null);
+
+  const activeId = isHome
+    ? scrollActiveId
+    : isWorldRoute
+      ? "worlds"
+      : "";
 
   useEffect(() => {
     const sectionIds = portfolioData.navItems.map((item) => item.id);
@@ -23,11 +35,13 @@ export function Navbar() {
           : 0;
       setScrollProgress(progress);
 
+      if (!isHome) return;
+
       const scrollBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 24;
       if (scrollBottom) {
-        setActiveId(sectionIds[sectionIds.length - 1]);
+        setScrollActiveId(sectionIds[sectionIds.length - 1]);
         return;
       }
 
@@ -39,7 +53,7 @@ export function Navbar() {
           current = id;
         }
       }
-      setActiveId(current);
+      setScrollActiveId(current);
     };
 
     updateScrollState();
@@ -49,7 +63,7 @@ export function Navbar() {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
     };
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -92,10 +106,11 @@ export function Navbar() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/92 text-[var(--ink-primary)] backdrop-blur-md transition-colors duration-300">
       <div className="relative">
-        <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 pl-5 pr-2.5 sm:px-6 lg:px-8">
           {/* Left: Brand Title */}
-          <a
-            href="#home"
+          <Link
+            href={isHome ? "#home" : "/"}
+            prefetch={false}
             className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-coral)]"
           >
             <span
@@ -105,7 +120,7 @@ export function Navbar() {
             <span className="font-[family-name:var(--font-manrope)] text-xs sm:text-sm font-bold tracking-[0.14em] uppercase whitespace-nowrap">
               {portfolioData.person.brandName}
             </span>
-          </a>
+          </Link>
 
           {/* Center/Right: Desktop Navigation */}
           <nav
@@ -114,11 +129,15 @@ export function Navbar() {
           >
             {portfolioData.navItems.map((item) => {
               const isActive = activeId === item.id;
+              const linkHref = isHome ? item.href : `/${item.href}`;
               return (
-                <a
+                <Link
                   key={item.id}
-                  href={item.href}
-                  onClick={() => setActiveId(item.id)}
+                  href={linkHref}
+                  prefetch={false}
+                  onClick={() => {
+                    if (isHome) setScrollActiveId(item.id);
+                  }}
                   aria-current={isActive ? "location" : undefined}
                   className={`relative py-1 text-[13px] tracking-[0.02em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-coral)] ${
                     isActive
@@ -133,15 +152,13 @@ export function Navbar() {
                       className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--accent-coral)]"
                     />
                   )}
-                </a>
+                </Link>
               );
             })}
           </nav>
 
-          {/* Right: Actions */}
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-
+          {/* Right: Actions + Hanging Theme Cord on outer edge */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <a
               href={portfolioData.person.resumePath}
               onClick={handleResumeClick}
@@ -166,6 +183,8 @@ export function Navbar() {
                 <Menu className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
+
+            <ThemeCord />
           </div>
         </div>
 
@@ -216,10 +235,12 @@ export function Navbar() {
           <ul className="flex flex-col divide-y divide-[var(--border-hairline)]">
             {portfolioData.navItems.map((item) => {
               const isActive = activeId === item.id;
+              const linkHref = isHome ? item.href : `/${item.href}`;
               return (
                 <li key={item.id}>
-                  <a
-                    href={item.href}
+                  <Link
+                    href={linkHref}
+                    prefetch={false}
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center justify-between py-3 text-sm tracking-[0.02em] ${
@@ -228,7 +249,7 @@ export function Navbar() {
                   >
                     <span>{item.label}</span>
                     <span className="font-mono text-[11px] opacity-50">↗</span>
-                  </a>
+                  </Link>
                 </li>
               );
             })}
